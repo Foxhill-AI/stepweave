@@ -16,5 +16,11 @@
       "path": "/api/cron/weekly-admin-report",
       "schedule": "0 5 * * 1"
     }
-  ]
+  ],
+  "functions": {
+    "api/engine_trial.py": {
+      "maxDuration": 120,
+      "excludeFiles": "{node_modules/**,.next/**,app/**,components/**,lib/**,styles/**,public/**,docs/**,scripts/**,supabase/**,tests/**,test-results/**,data/**,config/**,womens-shoes-blog-extract/**,*.docx}"
+    }
+  }
 }

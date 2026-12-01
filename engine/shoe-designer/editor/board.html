@@ -1,0 +1,2637 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Shoe designer board · StepWeave</title>
+  <style>
+    :root {
+      --bg: #0d0f14;
+      --panel: #141821;
+      --panel-2: #1a1f2b;
+      --panel-3: #222838;
+      --line: #2a3142;
+      --text: #e9ebf1;
+      --muted: #8e97ab;
+      --faint: #5d6579;
+      --accent: #ff7a1a;
+      --accent-2: #ffb53b;
+      --ok: #3ecf8e;
+      --warn: #f5b041;
+      --bad: #ef5b5b;
+      --radius: 12px;
+      --shadow: 0 18px 50px rgba(0, 0, 0, 0.45);
+      font-family: "Inter", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+      color-scheme: dark;
+    }
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text); }
+    body { display: grid; grid-template-rows: 60px 1fr; overflow: hidden; font-size: 13.5px; }
+    button { font: inherit; color: inherit; }
+    input, textarea { font: inherit; }
+
+    /* Header */
+    header {
+      display: flex; align-items: center; gap: 14px; padding: 0 18px;
+      background: linear-gradient(180deg, #151a24, #11151d);
+      border-bottom: 1px solid var(--line);
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand svg { width: 30px; height: 30px; }
+    .brand b { font-size: 15px; letter-spacing: 0.2px; }
+    .brand small { display: block; color: var(--muted); font-size: 11.5px; margin-top: -1px; }
+    .divider { width: 1px; height: 28px; background: var(--line); }
+    #design-name { font-weight: 600; font-size: 15px; }
+    .chip {
+      display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px;
+      background: var(--panel-2); border: 1px solid var(--line); color: var(--muted); font-size: 12px; white-space: nowrap;
+    }
+    .chip strong { color: var(--text); font-weight: 600; }
+    .chip.hot { color: var(--accent-2); border-color: #5a3a17; background: #2a1d10; }
+    .chip.good { color: var(--ok); border-color: #1d4b39; background: #10261d; }
+    .spacer { flex: 1; }
+    .shoe-switch { display: inline-flex; padding: 3px; gap: 3px; border-radius: 11px; background: var(--panel-2); border: 1px solid var(--line); }
+    .shoe-switch button {
+      display: inline-flex; align-items: center; gap: 7px; height: 30px; padding: 0 12px; border: 0; border-radius: 8px;
+      background: transparent; color: var(--faint); font-size: 12.5px;
+    }
+    .shoe-switch button:disabled { cursor: not-allowed; }
+    .shoe-switch svg { width: 26px; height: 13px; fill: currentColor; }
+    .shoe-switch button.on {
+      color: #1a0d02; font-weight: 700; background: linear-gradient(180deg, #ffc35c, #ff8a1f);
+      box-shadow: 0 0 0 1px #ffb53b, 0 4px 16px rgba(255, 138, 31, 0.45);
+    }
+    .shoe-switch button.on strong { font-weight: 700; }
+    .btn {
+      display: inline-flex; align-items: center; gap: 7px; height: 34px; padding: 0 12px; border-radius: 9px;
+      border: 1px solid var(--line); background: var(--panel-2); cursor: pointer; transition: background .15s, border-color .15s, transform .05s;
+    }
+    .btn:hover:not(:disabled) { background: var(--panel-3); border-color: #3a4358; }
+    .btn:active:not(:disabled) { transform: translateY(1px); }
+    .btn:disabled { opacity: 0.4; cursor: default; }
+    .btn.icon { width: 34px; padding: 0; justify-content: center; }
+    .btn.primary {
+      background: linear-gradient(180deg, #ff8a33, #f06a0a); border-color: #ff8a33; color: #1a0d02; font-weight: 650;
+      box-shadow: 0 6px 18px rgba(255, 122, 26, 0.25);
+    }
+    .btn.primary:hover:not(:disabled) { background: linear-gradient(180deg, #ff9a4d, #ff7a1a); }
+    .btn svg { width: 16px; height: 16px; }
+    #busy { display: none; align-items: center; gap: 8px; color: var(--muted); font-size: 12px; }
+    #busy.on { display: inline-flex; }
+    .spinner {
+      width: 14px; height: 14px; border-radius: 50%; border: 2px solid #3a4358; border-top-color: var(--accent);
+      animation: spin .8s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* Layout */
+    main { display: grid; grid-template-columns: 270px 1fr 352px; min-height: 0; }
+    aside { background: var(--panel); border-right: 1px solid var(--line); overflow: auto; min-height: 0; }
+    aside.right { border-right: 0; border-left: 1px solid var(--line); }
+    .section { padding: 16px; border-bottom: 1px solid var(--line); }
+    .section h2 {
+      margin: 0 0 12px; font-size: 11px; font-weight: 700; letter-spacing: 1.1px; text-transform: uppercase; color: var(--muted);
+      display: flex; align-items: center; gap: 8px;
+    }
+    .section h2 .count { color: var(--faint); font-weight: 600; letter-spacing: 0; }
+    .hint { color: var(--muted); line-height: 1.5; margin: 0; }
+    .hint.warn { color: #ffb86b; margin: 6px 0 10px; }
+
+    /* Layers list */
+    .layer {
+      display: grid; grid-template-columns: 40px 1fr auto; gap: 10px; align-items: center; padding: 7px 8px; border-radius: 10px;
+      cursor: pointer; border: 1px solid transparent; margin-bottom: 4px;
+    }
+    .layer:hover { background: var(--panel-2); }
+    .layer.selected { background: #22201b; border-color: #6b4520; }
+    .layer.locked { cursor: default; opacity: 0.75; }
+    .layer.hidden .thumb, .layer.hidden .meta { opacity: 0.4; }
+    .thumb {
+      width: 40px; height: 40px; border-radius: 8px; overflow: hidden; display: grid; place-items: center;
+      background: repeating-conic-gradient(#2a2f3b 0 25%, #222632 0 50%) 50% / 10px 10px; border: 1px solid var(--line);
+    }
+    .thumb img { max-width: 100%; max-height: 100%; }
+    .meta { min-width: 0; }
+    .meta .name { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: flex; align-items: center; gap: 6px; }
+    .meta .kind { color: var(--muted); font-size: 11.5px; }
+    .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 3px rgba(255, 122, 26, 0.18); flex: none; }
+    .row-actions { display: flex; gap: 2px; }
+    .mini {
+      width: 26px; height: 26px; border-radius: 7px; border: 0; background: transparent; color: var(--muted); cursor: pointer;
+      display: grid; place-items: center;
+    }
+    .mini:hover:not(:disabled) { background: var(--panel-3); color: var(--text); }
+    .mini:disabled { opacity: 0.25; cursor: default; }
+    .mini svg { width: 15px; height: 15px; }
+    .add-wrap { position: relative; text-transform: none; letter-spacing: 0; }
+    .add-logo {
+      height: 26px; padding: 0 10px; border-radius: 7px; border: 1px solid #6b4520; background: #2a1d10; color: var(--accent-2);
+      font-size: 12px; font-weight: 650; cursor: pointer;
+    }
+    .add-logo:hover { background: #3a2814; }
+    .add-menu {
+      position: absolute; right: 0; top: calc(100% + 6px); z-index: 40; width: 230px; padding: 6px; display: none;
+      background: #171b25; border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow);
+    }
+    .add-menu.on { display: block; }
+    .add-menu button {
+      display: block; width: 100%; text-align: left; padding: 9px 10px; border: 0; border-radius: 8px; background: transparent; cursor: pointer;
+    }
+    .add-menu button:hover:not(:disabled) { background: var(--panel-3); }
+    .add-menu button:disabled { opacity: 0.45; cursor: not-allowed; }
+    .add-menu b { display: block; font-size: 13px; color: var(--text); font-weight: 600; }
+    .add-menu small { display: block; color: var(--muted); font-size: 11.5px; margin-top: 2px; line-height: 1.35; }
+    .add-menu hr { border: 0; border-top: 1px solid var(--line); margin: 6px 4px; }
+    .add-menu .using { display: block; padding: 4px 10px 6px; color: var(--muted); font-size: 11.5px; line-height: 1.35; overflow-wrap: anywhere; }
+    .inspo { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 8px; }
+    .inspo img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 8px; border: 1px solid var(--line); cursor: zoom-in; display: block; }
+    .inspo-label { color: var(--faint); font-size: 11px; margin: 12px 0 0; text-transform: uppercase; letter-spacing: 1px; }
+    /* "#stage img" shows every image, so these need the same weight to hide the logo area. */
+    #stage #zone { display: none; }
+    #stage #zone.on { display: block; }
+    /* The pair of shoes in the corner. The open shoe is lit. */
+    #pair { position: absolute; left: 1.6%; bottom: 1.6%; width: 7.5%; display: flex; gap: 8%; pointer-events: none; }
+    #pair svg { flex: 1; height: auto; overflow: visible; }
+    #pair .shoe { fill: rgba(255, 255, 255, 0.6); stroke: #2a2f3b; stroke-width: 2.4; stroke-linejoin: round; }
+    #pair .detail { fill: none; stroke: #2a2f3b; stroke-width: 2; stroke-linecap: round; }
+    #pair .lit .shoe { fill: #ff9a3d; stroke: #b24d00; }
+    #pair .lit .detail { stroke: #7a3300; }
+    .print-mode #pair { display: none; }
+    .group-label { color: var(--faint); font-size: 11px; margin: 12px 4px 6px; text-transform: uppercase; letter-spacing: 1px; }
+
+    /* Center */
+    .center { display: grid; grid-template-rows: 52px 1fr 34px; min-width: 0; min-height: 0; }
+    .toolbar { display: flex; align-items: center; gap: 10px; padding: 0 16px; border-bottom: 1px solid var(--line); background: #10131a; }
+    .seg { display: inline-flex; background: var(--panel-2); border: 1px solid var(--line); border-radius: 9px; padding: 3px; }
+    .seg button { border: 0; background: transparent; padding: 5px 12px; border-radius: 7px; cursor: pointer; color: var(--muted); }
+    .seg button.on { background: var(--panel-3); color: var(--text); box-shadow: 0 1px 0 rgba(255, 255, 255, 0.05) inset; }
+    .toggle { display: inline-flex; align-items: center; gap: 8px; color: var(--muted); cursor: pointer; user-select: none; }
+    .switch { width: 32px; height: 18px; border-radius: 999px; background: var(--panel-3); position: relative; border: 1px solid var(--line); transition: background .15s; }
+    .switch::after { content: ""; position: absolute; top: 2px; left: 2px; width: 12px; height: 12px; border-radius: 50%; background: #aab2c5; transition: left .15s, background .15s; }
+    .toggle.on .switch { background: #4a2c12; border-color: #7a4718; }
+    .toggle.on .switch::after { left: 16px; background: var(--accent); }
+    .toggle.on { color: var(--text); }
+    .range-label { display: inline-flex; align-items: center; gap: 8px; color: var(--muted); }
+    input[type=range] { accent-color: var(--accent); }
+    .workspace {
+      position: relative; min-height: 0; overflow: hidden; display: grid; place-items: center;
+      background:
+        radial-gradient(1200px 600px at 50% -10%, rgba(255, 122, 26, 0.07), transparent 60%),
+        radial-gradient(900px 500px at 50% 110%, rgba(64, 120, 255, 0.06), transparent 60%),
+        #0b0d12;
+    }
+    #stage-wrap { position: relative; padding: 0; border-radius: 16px; background: #fff; box-shadow: var(--shadow), 0 0 0 1px rgba(255, 255, 255, 0.06); }
+    #stage { position: relative; overflow: hidden; border-radius: 16px; touch-action: none; user-select: none; cursor: default; background: #fff; }
+    #stage img { position: absolute; display: block; pointer-events: none; -webkit-user-drag: none; }
+    #art, #guides, #labels, #overlays, #print-view, #selection-layer { position: absolute; inset: 0; }
+    #overlays img { inset: 0; width: 100%; height: 100%; }
+    #print-view { display: none; background: #fff; }
+    #print-view img { inset: 0; width: 100%; height: 100%; }
+    #print-view .loading { position: absolute; inset: 0; display: grid; place-items: center; color: #6a7286; font-size: 13px; }
+    .print-mode #print-view { display: block; }
+    .print-mode #selection-layer, .print-mode #labels, .print-mode #art, .print-mode #outside { display: none; }
+    .tag {
+      position: absolute; transform: translate(-50%, -50%); padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 700;
+      letter-spacing: 1.2px; text-transform: uppercase; color: #fff; background: rgba(20, 24, 33, 0.78); backdrop-filter: blur(4px);
+      pointer-events: none; white-space: nowrap;
+    }
+    .tag.outside { background: rgba(240, 106, 10, 0.88); }
+    .tag.inside { background: rgba(37, 99, 235, 0.85); }
+    #selection {
+      position: absolute; border: 1.5px solid var(--accent); border-radius: 3px; pointer-events: none; display: none;
+      box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.7), 0 0 0 9999px rgba(0, 0, 0, 0);
+    }
+    #selection.on { display: block; }
+    .handle {
+      position: absolute; width: 12px; height: 12px; background: #fff; border: 2px solid var(--accent); border-radius: 3px;
+      pointer-events: auto; transform: translate(-50%, -50%);
+    }
+    .handle.nw { left: 0; top: 0; cursor: nwse-resize; }
+    .handle.ne { left: 100%; top: 0; cursor: nesw-resize; }
+    .handle.sw { left: 0; top: 100%; cursor: nesw-resize; }
+    .handle.se { left: 100%; top: 100%; cursor: nwse-resize; }
+    .handle.rot { left: 50%; top: -30px; border-radius: 50%; cursor: grab; width: 14px; height: 14px; }
+    .rot-stem { position: absolute; left: 50%; top: -24px; width: 1.5px; height: 24px; background: var(--accent); }
+    #selection.text .handle.rot, #selection.text .rot-stem { display: none; }
+    #sel-label {
+      position: absolute; left: 0; top: 100%; margin-top: 8px; padding: 3px 8px; border-radius: 6px; font-size: 11px;
+      background: #1a1f2b; color: #fff; white-space: nowrap; pointer-events: none;
+    }
+    .statusbar { display: flex; align-items: center; gap: 16px; padding: 0 16px; border-top: 1px solid var(--line); color: var(--muted); font-size: 12px; background: #10131a; }
+    .statusbar kbd, .shortcuts kbd {
+      font: 11px ui-monospace, "Cascadia Code", Consolas, monospace; padding: 1px 6px; border-radius: 5px;
+      background: var(--panel-3); border: 1px solid var(--line); color: var(--text);
+    }
+
+    /* Inspector */
+    .field { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: center; margin-bottom: 10px; }
+    .field label { color: var(--muted); }
+    .num {
+      display: inline-flex; align-items: center; background: var(--panel-2); border: 1px solid var(--line); border-radius: 8px; height: 30px;
+      overflow: hidden;
+    }
+    .num input { width: 72px; border: 0; background: transparent; color: var(--text); padding: 0 8px; text-align: right; outline: none; }
+    .num span { color: var(--faint); padding-right: 8px; font-size: 12px; }
+    .num:focus-within { border-color: #7a4718; box-shadow: 0 0 0 3px rgba(255, 122, 26, 0.15); }
+    .slider-row { grid-column: 1 / -1; }
+    .slider-row input { width: 100%; }
+    .two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .two .field { grid-template-columns: 1fr; gap: 6px; }
+    .two .num { width: 100%; }
+    .two .num input { width: 100%; }
+    .text-input {
+      width: 100%; background: var(--panel-2); border: 1px solid var(--line); color: var(--text); border-radius: 9px;
+      padding: 10px 12px; font-size: 15px; outline: none;
+    }
+    .text-input:focus { border-color: #7a4718; box-shadow: 0 0 0 3px rgba(255, 122, 26, 0.15); }
+    .note { color: var(--faint); font-size: 12px; line-height: 1.45; margin: 6px 0 0; }
+    .note.section-note { margin: -4px 0 10px; }
+    .selected-title { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+    .selected-title .thumb { width: 44px; height: 44px; }
+    .selected-title b { font-size: 15px; display: block; }
+    .selected-title span { color: var(--muted); font-size: 12px; }
+    .actions { display: flex; gap: 8px; margin-top: 4px; }
+    .actions .btn { flex: 1; justify-content: center; }
+
+    /* Lettering style pulldown */
+    .font-field { position: relative; margin-bottom: 12px; }
+    .font-field > label { display: block; color: var(--muted); margin-bottom: 6px; }
+    .font-pick {
+      width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 10px; height: 44px; padding: 0 12px;
+      background: var(--panel-2); border: 1px solid var(--line); border-radius: 9px; cursor: pointer; text-align: left;
+    }
+    .font-pick:hover, .font-pick.open { border-color: #7a4718; }
+    .font-pick .sample { font-size: 19px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .font-pick .name { color: var(--muted); font-size: 11.5px; white-space: nowrap; }
+    .font-pick svg { width: 14px; height: 14px; flex: none; color: var(--muted); }
+    .font-menu {
+      position: absolute; left: 0; right: 0; top: calc(100% + 6px); z-index: 40; max-height: 380px; overflow: auto; padding: 6px;
+      background: #171b25; border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow); display: none;
+    }
+    .font-menu.on { display: block; }
+    .font-menu .group { color: var(--faint); font-size: 10.5px; letter-spacing: 1px; text-transform: uppercase; padding: 10px 8px 4px; }
+    .font-option {
+      width: 100%; display: flex; align-items: baseline; justify-content: space-between; gap: 10px; padding: 8px 10px; border: 0;
+      background: transparent; border-radius: 8px; cursor: pointer; text-align: left;
+    }
+    .font-option:hover { background: var(--panel-3); }
+    .font-option.on { background: #2a1d10; box-shadow: inset 0 0 0 1px #6b4520; }
+    .font-option .sample { font-size: 18px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .font-option .name { color: var(--muted); font-size: 11px; white-space: nowrap; }
+
+    /* Palette */
+    .swatches { display: grid; grid-template-columns: repeat(10, 1fr); gap: 6px; }
+    .swatch {
+      position: relative; aspect-ratio: 1; border-radius: 7px; border: 1px solid rgba(255, 255, 255, 0.14); cursor: pointer; padding: 0;
+      transition: transform .08s;
+    }
+    .swatch:hover { transform: scale(1.12); z-index: 1; }
+    .swatch.on { outline: 2px solid #fff; outline-offset: 2px; }
+    .swatch i { position: absolute; right: -3px; bottom: -3px; width: 8px; height: 8px; border-radius: 50%; border: 1.5px solid var(--panel); }
+    .swatch.none {
+      background: linear-gradient(135deg, transparent 45%, var(--bad) 45%, var(--bad) 55%, transparent 55%), var(--panel-2);
+    }
+    .palette-head { display: flex; justify-content: space-between; align-items: baseline; margin: 14px 0 8px; }
+    .palette-head b { font-weight: 600; }
+    .palette-head span { color: var(--faint); font-size: 11.5px; }
+    .readability { margin-top: 14px; padding: 12px; border-radius: 10px; background: var(--panel-2); border: 1px solid var(--line); }
+    .readability .verdict { display: flex; align-items: center; gap: 8px; font-weight: 650; margin-bottom: 6px; }
+    .readability .verdict i { width: 10px; height: 10px; border-radius: 50%; }
+    .readability .line { color: var(--muted); font-size: 12px; display: flex; align-items: center; gap: 6px; margin-top: 3px; }
+    .chip-color { width: 12px; height: 12px; border-radius: 3px; border: 1px solid rgba(255, 255, 255, 0.25); display: inline-block; }
+
+    /* References */
+    .ref { border-radius: 12px; overflow: hidden; border: 1px solid var(--line); background: #0b0d12; cursor: zoom-in; position: relative; }
+    .ref img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: contain; background: #fff; }
+    .ref .cap { padding: 8px 10px; display: flex; justify-content: space-between; color: var(--muted); font-size: 12px; background: var(--panel-2); }
+    .ref .cap b { color: var(--text); font-weight: 600; }
+    .ref + .ref, .tabs + .ref { margin-top: 10px; }
+    .tabs { display: flex; gap: 4px; margin: 14px 0 8px; flex-wrap: wrap; }
+    .tabs button { border: 1px solid var(--line); background: var(--panel-2); color: var(--muted); padding: 3px 10px; border-radius: 999px; cursor: pointer; font-size: 12px; }
+    .tabs button.flip { margin-left: auto; }
+    .tabs button.on { color: #1a0d02; background: var(--accent-2); border-color: var(--accent-2); font-weight: 600; }
+    .empty-ref { padding: 22px 14px; border: 1px dashed var(--line); border-radius: 12px; color: var(--faint); text-align: center; line-height: 1.5; }
+
+    /* Lightbox, toasts, help */
+    #lightbox {
+      position: fixed; inset: 0; background: rgba(5, 6, 9, 0.88); display: none; place-items: center; z-index: 50; cursor: zoom-out;
+      backdrop-filter: blur(6px);
+    }
+    #lightbox.on { display: grid; }
+    #lightbox img { max-width: 92vw; max-height: 86vh; border-radius: 12px; background: #fff; box-shadow: var(--shadow); }
+    #lightbox p { position: absolute; bottom: 22px; left: 0; right: 0; text-align: center; color: var(--muted); }
+    #toasts { position: fixed; bottom: 48px; left: 50%; transform: translateX(-50%); display: grid; gap: 8px; z-index: 60; }
+    .toast {
+      padding: 10px 16px; border-radius: 10px; background: #1d2330; border: 1px solid var(--line); box-shadow: var(--shadow);
+      animation: rise .2s ease-out; max-width: 640px;
+    }
+    .toast.error { border-color: #6b2a2a; background: #2a1414; }
+    .toast.ok { border-color: #1d4b39; background: #10261d; }
+    @keyframes rise { from { opacity: 0; transform: translateY(8px); } }
+    /* A change the board adjusted or refused. It stays up until the person closes it. */
+    #alert { position: fixed; inset: 0; display: none; place-items: center; z-index: 80; background: rgba(5, 6, 9, 0.72); backdrop-filter: blur(3px); }
+    #alert.on { display: grid; }
+    #alert .box {
+      width: 520px; max-width: calc(100vw - 32px); padding: 22px 24px; border-radius: 14px; background: var(--panel-2);
+      border: 2px solid var(--warn); box-shadow: var(--shadow); animation: rise .18s ease-out;
+    }
+    #alert.refused .box { border-color: #e5484d; }
+    #alert h2 { margin: 0 0 10px; font-size: 20px; color: var(--warn); }
+    #alert.refused h2 { color: #ff6b70; }
+    #alert p { margin: 0 0 18px; font-size: 15px; line-height: 1.55; color: var(--text); }
+    #alert .box > div { text-align: right; }
+    .shortcuts {
+      position: absolute; right: 16px; top: 60px; z-index: 30; width: 400px; max-width: calc(100vw - 32px); padding: 14px 16px; border-radius: 12px;
+      max-height: calc(100vh - 80px); overflow-y: auto;
+      background: #171b25; border: 1px solid var(--line); box-shadow: var(--shadow); display: none;
+    }
+    .shortcuts .close { position: sticky; top: 0; float: right; background: none; border: 0; color: var(--muted); font-size: 20px; line-height: 1; cursor: pointer; }
+    .shortcuts details { border-top: 1px solid var(--line); padding: 7px 0; }
+    .shortcuts summary { cursor: pointer; font-weight: 600; }
+    .shortcuts details p { color: var(--muted); line-height: 1.5; margin: 8px 0 2px; }
+    .shortcuts details b { color: var(--text, #e8eaf0); }
+    .shortcuts .keys-title { margin-top: 16px; }
+    /* A label that explains itself on hover. */
+    label[title] { cursor: help; text-decoration: underline dotted rgba(255, 255, 255, 0.28); text-underline-offset: 3px; }
+    .shortcuts.on { display: block; }
+    /* AI designer */
+    .ai { background: linear-gradient(180deg, #1a1626, var(--panel) 85%); }
+    .ai h2 .spark { width: 14px; height: 14px; color: #b79cff; }
+    .model-row { display: grid; grid-template-columns: auto 1fr auto; gap: 8px; align-items: center; margin-bottom: 10px; }
+    .model-row label { color: var(--muted); }
+    select {
+      height: 32px; border-radius: 8px; border: 1px solid var(--line); background: var(--panel-2); color: var(--text); padding: 0 8px; outline: none;
+      font: inherit; min-width: 0;
+    }
+    select:focus { border-color: #5b4a8f; box-shadow: 0 0 0 3px rgba(150, 120, 255, 0.15); }
+    .ai-buttons { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    #left-notice {
+      width: min(440px, calc(100vw - 32px)); padding: 22px 24px; border: 1px solid var(--line); border-radius: 14px;
+      background: var(--panel); color: var(--text); box-shadow: 0 24px 60px rgba(0, 0, 0, .5);
+    }
+    #left-notice::backdrop { background: rgba(0, 0, 0, .55); }
+    #left-notice h3 { margin: 0 0 12px; font-size: 17px; }
+    #left-notice p { margin: 0 0 10px; color: var(--muted); line-height: 1.5; }
+    #left-notice p b { color: var(--text); }
+    #left-notice form { display: flex; justify-content: flex-end; margin-top: 16px; }
+    #left-notice .btn { min-width: 88px; justify-content: center; }
+    #final-dialog {
+      width: min(520px, calc(100vw - 32px)); padding: 22px 24px; border: 1px solid var(--line); border-radius: 14px;
+      background: var(--panel); color: var(--text); box-shadow: 0 24px 60px rgba(0, 0, 0, .5);
+    }
+    #final-dialog::backdrop { background: rgba(0, 0, 0, .55); }
+    #final-dialog h3 { margin: 0 0 12px; font-size: 17px; }
+    #final-dialog p { margin: 0 0 10px; color: var(--muted); line-height: 1.5; }
+    #final-dialog p b { color: var(--text); }
+    #final-dialog ul { margin: 0 0 12px 18px; padding: 0; color: var(--text); font-size: 12.5px; line-height: 1.6; }
+    #final-dialog .ok-line { color: var(--ok); }
+    #final-dialog .warn-line { color: #f0b545; }
+    #final-dialog .actions { margin-top: 16px; }
+    #score-panel .q { display: grid; grid-template-columns: 18px 1fr; gap: 3px 8px; margin: 10px 0; font-size: 12px; line-height: 1.4; }
+    #score-panel .q b { color: var(--text); font-weight: 600; }
+    #score-panel .q span { color: var(--muted); }
+    #score-panel .q input[type=text] { grid-column: 2; font-size: 12px; padding: 5px 8px; }
+    #score-panel .score-row { display: flex; align-items: center; gap: 8px; margin: 12px 0; font-size: 13px; }
+    #score-panel .score-row input { width: 72px; }
+    .ask { margin-bottom: 12px; padding-bottom: 12px; border-bottom: 1px solid var(--line); }
+    .ask label { display: block; color: var(--muted); margin-bottom: 6px; }
+    .ask textarea { font-size: 13px; padding: 8px 10px; margin-bottom: 8px; resize: vertical; min-height: 58px; display: block; }
+    .ask .btn { width: 100%; }
+    .btn.ai-go {
+      justify-content: center; height: 38px; font-weight: 650;
+      background: linear-gradient(180deg, #3a2d63, #2a2148); border-color: #5b4a8f; color: #e8e0ff;
+    }
+    .btn.ai-go:hover:not(:disabled) { background: linear-gradient(180deg, #46377a, #33285a); border-color: #7a66c0; }
+    .btn.ai-go.all { background: linear-gradient(180deg, #8b5cf6, #6d3fe0); border-color: #9b74ff; color: #fff; }
+    .btn.ai-go.all:hover:not(:disabled) { background: linear-gradient(180deg, #9b74ff, #7c4ff0); }
+    .ai-card { margin-top: 12px; padding: 12px; border-radius: 10px; background: var(--panel-2); border: 1px solid var(--line); }
+    .ai-card.bad { border-color: #6b2a2a; background: #241416; }
+    .ai-card.good { border-color: #1d4b39; background: #10231b; }
+    .ai-card .head { display: flex; align-items: center; gap: 8px; font-weight: 650; margin-bottom: 6px; }
+    .ai-card .sub { color: var(--muted); font-size: 12px; line-height: 1.45; }
+    .ai-card.ask-send { border-color: #5a4a1c; background: #221c0e; }
+    .ai-card .refs { display: flex; gap: 8px; margin: 8px 0; flex-wrap: wrap; }
+    .ai-card .refs img { width: 72px; height: 72px; object-fit: contain; border-radius: 6px; background: #fff; border: 1px solid var(--line); cursor: zoom-in; }
+    .ai-card textarea { width: 100%; box-sizing: border-box; margin: 6px 0 10px; }
+    .ai-card ul.failed { margin: 6px 0 8px 16px; padding: 0; color: var(--text); font-size: 12px; line-height: 1.45; }
+    .photo-note { margin: 0 0 10px; padding: 8px 10px; border-radius: 8px; border: 1px solid #5a4a1c; background: #221c0e; color: #f1d58a; font-size: 12px; line-height: 1.4; }
+    .score { margin-left: auto; font-size: 18px; font-weight: 750; color: var(--text); }
+    .score small { color: var(--faint); font-size: 12px; font-weight: 600; }
+    .checks { display: grid; gap: 3px; margin: 10px 0; }
+    .checks div { display: grid; grid-template-columns: 16px 1fr; gap: 6px; font-size: 12px; color: var(--muted); line-height: 1.35; }
+    .checks b { color: var(--text); font-weight: 600; }
+    .proposal {
+      display: grid; grid-template-columns: auto 1fr; gap: 10px; align-items: start; padding: 9px 10px; border-radius: 9px;
+      border: 1px solid var(--line); background: #141821; margin-top: 6px; cursor: pointer;
+    }
+    .proposal input { accent-color: #8b5cf6; width: 16px; height: 16px; margin-top: 2px; }
+    .proposal b { display: block; }
+    .proposal span { color: var(--muted); font-size: 12px; line-height: 1.4; }
+    .proposal.off { opacity: 0.55; }
+    #ai-banner {
+      position: absolute; top: 14px; left: 50%; transform: translateX(-50%); z-index: 20; display: none; align-items: center; gap: 12px;
+      padding: 8px 10px 8px 14px; border-radius: 999px; background: rgba(23, 18, 38, 0.92); border: 1px solid #5b4a8f;
+      box-shadow: 0 10px 34px rgba(80, 50, 180, 0.35); backdrop-filter: blur(6px); white-space: nowrap; max-width: calc(100% - 28px);
+    }
+    #ai-banner.on { display: inline-flex; }
+    #ai-banner b { color: #e8e0ff; }
+    #ai-step { color: var(--muted); overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+    #ai-time { font-variant-numeric: tabular-nums; color: #cbbcff; }
+    #ai-banner button { height: 26px; padding: 0 12px; border-radius: 999px; border: 1px solid #6b2a2a; background: #2a1414; color: #ffb4b4; cursor: pointer; }
+    .pulse { width: 9px; height: 9px; border-radius: 50%; background: #a78bfa; box-shadow: 0 0 0 0 rgba(167, 139, 250, 0.7); animation: pulse 1.4s infinite; flex: none; }
+    @keyframes pulse { 70% { box-shadow: 0 0 0 10px rgba(167, 139, 250, 0); } 100% { box-shadow: 0 0 0 0 rgba(167, 139, 250, 0); } }
+    #send-printful { width: 100%; justify-content: center; margin-bottom: 10px; }
+    #mockup-status { min-height: 0; margin: 0 0 10px; }
+    #mockup-banner {
+      position: absolute; top: 14px; left: 50%; transform: translateX(-50%); z-index: 20; display: none; align-items: center; gap: 12px;
+      padding: 8px 14px; border-radius: 999px; background: rgba(18, 28, 24, 0.92); border: 1px solid #1d4b39;
+      box-shadow: 0 10px 34px rgba(20, 80, 50, 0.35); backdrop-filter: blur(6px); white-space: nowrap; max-width: calc(100% - 28px);
+    }
+    #mockup-banner.on { display: inline-flex; }
+    #mockup-banner b { color: #b7f0d4; }
+    body.ai-running #stage { pointer-events: none; }
+    body.mockup-running #stage { pointer-events: none; }
+    body.ai-running #stage-wrap::after {
+      content: ""; position: absolute; inset: 0; border-radius: 16px; pointer-events: none;
+      background: linear-gradient(110deg, transparent 30%, rgba(167, 139, 250, 0.16) 50%, transparent 70%) 0 0 / 250% 100%;
+      animation: sweep 2.2s linear infinite;
+    }
+    @keyframes sweep { from { background-position: 150% 0; } to { background-position: -100% 0; } }
+    .redraw { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line); }
+    .redraw label { display: block; color: var(--muted); margin-bottom: 6px; }
+    .redraw .text-input { font-size: 13px; padding: 8px 10px; margin-bottom: 8px; }
+    .redraw .btn { width: 100%; justify-content: center; }
+    .effects { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line); }
+    .effects summary { cursor: pointer; color: var(--muted); margin-bottom: 8px; }
+    .effects .fx-row { display: flex; align-items: center; gap: 8px; margin: 6px 0; }
+    .effects .fx-row label { flex: 1; color: var(--muted); }
+    .effects select { background: var(--panel-2, #1b1d24); color: inherit; border: 1px solid var(--line); border-radius: 8px; padding: 4px 6px; max-width: 150px; }
+    .shortcuts .keys div { display: flex; justify-content: space-between; padding: 5px 0; color: var(--muted); }
+    .shortcuts h3 { margin: 0 0 8px; font-size: 13px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <svg viewBox="0 0 32 32" aria-hidden="true">
+        <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffb53b"/><stop offset="1" stop-color="#ff6a00"/></linearGradient></defs>
+        <rect x="1" y="1" width="30" height="30" rx="9" fill="url(#g)"/>
+        <path d="M7 19c3-6 6-6 9 0s6 6 9 0" stroke="#1a0d02" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+        <path d="M7 13c3-6 6-6 9 0s6 6 9 0" stroke="#1a0d02" stroke-width="2.6" fill="none" stroke-linecap="round" opacity=".45"/>
+      </svg>
+      <div><b>StepWeave</b><small>Shoe designer board</small></div>
+    </div>
+    <div class="divider"></div>
+    <span id="design-name">Loading…</span>
+    <select id="design-picker" hidden aria-label="Design" title="Open another design on this board"></select>
+    <span class="chip" id="cut-chip" hidden></span>
+    <div class="shoe-switch" role="tablist" aria-label="Shoe">
+      <button id="shoe-L" disabled title="The left shoe unlocks after the right shoe passes the stop rule">
+        <svg viewBox="0 0 32 16" aria-hidden="true"><path d="M2 12c0-5 4-8 9-8h4c3 0 5 2 8 3l5 1c2 .5 2 4 0 4.5L22 14H4c-1 0-2-1-2-2z" transform="translate(32 0) scale(-1 1)"/></svg>
+        Left shoe
+      </button>
+      <button id="shoe-R" class="on" aria-selected="true" title="You are editing the right shoe">
+        <svg viewBox="0 0 32 16" aria-hidden="true"><path d="M2 12c0-5 4-8 9-8h4c3 0 5 2 8 3l5 1c2 .5 2 4 0 4.5L22 14H4c-1 0-2-1-2-2z"/></svg>
+        <strong id="shoe-label">Right shoe</strong>
+      </button>
+    </div>
+    <div class="seg" id="part-switch" role="tablist" aria-label="Print file" hidden></div>
+    <span class="chip" id="base-chip">Draft</span>
+    <span class="chip hot" id="changes-chip" hidden></span>
+    <button class="btn" id="discard" hidden title="Put every layer of this print file back the way the saved iteration has it. Undo brings your changes back.">Discard changes</button>
+    <span class="chip" id="score-chip" hidden></span>
+    <div class="spacer"></div>
+    <span id="busy"><span class="spinner"></span><span id="busy-text">Rendering…</span></span>
+    <button class="btn icon" id="undo" title="Undo (Ctrl+Z)" disabled>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg>
+    </button>
+    <button class="btn icon" id="redo" title="Redo (Ctrl+Y)" disabled>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m15 14 5-5-5-5"/><path d="M20 9H10a6 6 0 0 0 0 12h3"/></svg>
+    </button>
+    <button class="btn icon" id="help-btn" title="Help: how to use the board, and keyboard shortcuts (?)">?</button>
+    <button class="btn" id="finalize" title="Copy the finished print files into this design's 04-final folder. Click to see what it does.">Finalize…</button>
+    <button class="btn primary" id="save" hidden title="Write the print file and region extracts into a new iteration folder">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 12l5 5 9-11"/></svg>
+      <span id="save-text">Save iteration</span>
+    </button>
+  </header>
+
+  <dialog id="left-notice" aria-labelledby="left-notice-title">
+    <h3 id="left-notice-title">You are working on the left shoe</h3>
+    <p>Changes you make to the <b>right</b> shoe are copied to the left shoe, mirrored, each time you save the right shoe.</p>
+    <p>Changes you make here, on the <b>left</b> shoe, stay on the left shoe. They are not copied back to the right shoe, and anything you change here stops following the right shoe for that one setting.</p>
+    <p>To change both shoes, switch to <b>Right shoe</b> and make the change there.</p>
+    <form method="dialog"><button class="btn primary" autofocus>OK</button></form>
+  </dialog>
+
+  <dialog id="final-dialog" aria-labelledby="final-title">
+    <h3 id="final-title">Finalize this design</h3>
+    <div id="final-body"></div>
+    <div class="actions" id="final-actions"></div>
+  </dialog>
+
+  <div class="shortcuts" id="shortcuts">
+    <button class="close" id="help-close" title="Close (Esc)">×</button>
+    <h3>How do I…</h3>
+    <details><summary>Move, resize, or turn something</summary>
+      <p>Click it on the template or in the Layers list. Drag it to move it. Drag a corner to resize it. Drag the dot above it to turn it. The same numbers are in the Layer panel on the right, where you can type them.</p>
+      <p>Lettering is different: it always runs level with the sole. Drag it along the shoe or up and down, and set its size in the Layer panel.</p></details>
+    <details><summary>Change the wording, its size, or its color</summary>
+      <p>Select the lettering layer. In the Layer panel, type in <b>Wording</b> and press Enter. <b>Letter size</b> is the height of the letters. <b>Above the sole</b> lifts the words higher on the shoe. Pick a color from the swatches; they come from this design's palette.</p>
+      <p>If the wording is too long for the shoe, a warning appears under it and the letters past the end are not printed. Shorten it or lower the size.</p></details>
+    <details><summary>Add, swap, or remove a logo</summary>
+      <p><b>+ Logo</b>, above the Layers list, places your logo in one of the spots this shoe has. <b>Use a logo file…</b> in that menu takes a new picture. To remove one, select it and press <b>Remove logo</b>. A logo stays inside the green area, which is the part of the shoe sure to show. If a move, a resize, or new wording would take it outside, a box in the middle of the screen says what the board did: it stopped the logo at the edge, or made it the largest size that fits (new wording that is too wide makes the logo smaller to fit), or it made no change.</p></details>
+    <details><summary>Work on the other part of the shoe</summary>
+      <p>A lace-up has two print files per shoe. The tabs at the top switch between them: <b>Quarters</b> is the two sides, <b>Vamp and tongue</b> is the toe and the tongue. The orange shoe in the corner of the template shows whether you are on the right or the left shoe.</p></details>
+    <details><summary>Switch to another design</summary>
+      <p>With more than one design in the <b>designs</b> folder, the design's name at the top is a list. Pick another design and the board opens it. Each design keeps its own draft, photos and AI runs, so one design's work never waits on another's. Two browser tabs can show two designs at once.</p></details>
+    <details><summary>Ask the AI to make a change for me</summary>
+      <p>In the AI designer panel, type what you want in <b>Tell the AI what to change</b> and press <b>Ask the AI</b> (or Ctrl+Enter). For example: "make the fox 20% bigger", "move the lettering closer to the heel", "make the lettering white". It works on the shoe and the tab you have open, and takes about a minute.</p>
+      <p>The AI uses the same controls you have: it can move, resize, turn, recolor and reword what is there, add or remove a logo, and set effects. It cannot draw new pictures. Its changes land in your draft: <b>Undo</b> takes them back, and nothing is kept until you press <b>Send to Printful</b>, which saves it.</p></details>
+    <details><summary>Who draws a new picture, and what is sent to Google?</summary>
+      <p>Pick a picture layer and press <b>Redraw with AI</b>. With a Gemini key set, the AI writes a prompt and the board shows it to you with the reference pictures it would send. Nothing goes to Google until you press <b>Send to Gemini</b>. You can edit the prompt first, or press <b>Cancel</b> and nothing is sent. The new picture lands in your draft, and <b>Undo</b> or the layer's reset puts the old one back.</p>
+      <p>Without a Gemini key, the Cursor agent draws the picture with its own image tool.</p></details>
+    <details><summary>How do I see the front photo from the other side?</summary>
+      <p>Open the <b>Front</b> photo and press <b>Flip 180°</b> beside the photo tabs. The shoes turn upside down, so you can compare the wearer's view (looking down at your feet) with the view of someone facing you. The choice is remembered, and the enlarged photo turns too. It only changes how the photo is shown, not the saved file.</p></details>
+    <details><summary>The photo has a yellow note on it. What does it mean?</summary>
+      <p>A Printful photo shows one saved iteration. When you change the design afterwards, the photo no longer shows what is on the board, and the note says so. Press <b>Send to Printful</b> for a new photo before you decide the shoe is finished. Sending saves everything on the board first, for both shoes.</p></details>
+    <details><summary>Score the shoe myself, without the AI</summary>
+      <p>Under the AI designer panel, <b>Score it yourself</b> opens seven questions about the Printful photos, such as whether the words are clear of the seams, and asks for a score from 1 to 10. Tick each one that is true, add a note if you like, and press <b>Save score</b>. You need a Printful photo of the saved iteration first.</p>
+      <p>When every question is ticked and the score is 8 or more, the board offers <b>Confirm: finish the right shoe</b>. That marks the right shoe as finished and unlocks the left shoe. Scoring here uses no AI, so it costs no tokens.</p></details>
+    <details><summary>What does Finalize do?</summary>
+      <p><b>Finalize</b>, at the top, copies the finished print files into the design's <b>04-final</b> folder under names ending in FINAL: one file per print file, for the right shoe and the left shoe. Those are the files to upload to Printful when you order.</p>
+      <p>It is a copy and nothing more. It does not change the design, send anything to Printful, or place an order, and your iterations stay as they are. It works once the right shoe is finished; look at the <b>Left shoe</b> tab first, because the left shoe's file is part of what is copied.</p>
+      <p>If you save the design again afterwards, the Finalize box says the final files no longer match and offers <b>Write them again</b>.</p></details>
+    <details><summary>What are the steps from a finished design to final files?</summary>
+      <p>1. <b>Send to Printful</b> (it saves everything on the board for you) and look at the photos. 3. Score the right shoe: <b>Score it yourself</b>, or <b>Run 1 iteration</b> for the AI's score. 4. Confirm the right shoe is finished. 5. Open the <b>Left shoe</b> tab and check it. 6. <b>Send to Printful</b> again for a photo of the pair. 7. <b>Finalize</b>.</p></details>
+    <details><summary>I like the shoe but it does not pass every check. How do I finish?</summary>
+      <p>After you or the AI have scored a saved iteration and you have its Printful photos, the AI designer panel offers <b>Finish anyway</b>. It lists the checks that did not pass, asks why you are happy with the shoe, and then unlocks the left shoe. The checks stay marked as not passed, with your approval written beside them.</p></details>
+    <details><summary>How does the left shoe get its design?</summary>
+      <p>The left shoe is the right shoe mirrored, with words and logos drawn again so they read. It follows the right shoe: each time you press <b>Send to Printful</b>, the left is saved again to match the right, in color, place, size and turn. Anything you change on the <b>Left shoe</b> tab itself stays the way you set it there, and stops following for that one setting.</p></details>
+    <details><summary>Undo a change, or throw all my changes away</summary>
+      <p>The two curved arrows at the top are <b>Undo</b> and <b>Redo</b>. The small circular arrow on a layer's row puts that one layer back. <b>Discard changes</b>, beside the "layers changed" count, puts the whole print file back to the saved iteration. Undo brings the changes back if you did not mean it.</p></details>
+    <details><summary>Save my work</summary>
+      <p>Your edits live in a draft until you press <b>Send to Printful</b>. That saves everything and writes a new numbered version, such as it004, with a fresh print file. Earlier versions are kept and never overwritten.</p></details>
+    <details><summary>See it on a real shoe</summary>
+      <p><b>Send to Printful</b> first saves everything on the board as a new numbered version (such as it004): every print file, right and left, with the left shoe matched to the right. Then it uploads them and asks Printful for photos. It takes a minute or two and does not place an order. The photos appear under <b>Latest Printful photo</b>; click one to enlarge it.</p></details>
+    <details><summary>Use the AI designer</summary>
+      <p><b>Run 1 iteration</b> has the AI look at your saved design and the latest Printful photo, score it from 1 to 10 against your concept picture, and suggest changes: move this, enlarge that, redraw a picture. You accept or reject each suggestion. <b>Run to completion</b> repeats that, up to five times, until the score reaches 8.</p>
+      <p>The AI runs through your Cursor account, with the model chosen in the list. If a run fails at once, that model is probably over its usage limit: choose <b>Auto</b> and run again. The AI never sends anything to Printful.</p></details>
+    <details><summary>Understand what I see on the template</summary>
+      <p>The dark outlines are the pieces of fabric that get printed. The <b>green line</b> is the safe area: anything outside it may be hidden by the sole, a seam, or the laces. The grid is in centimeters. <b>Guides</b> turns these marks off and on.</p>
+      <p><b>Art outside pieces</b>: your art is drawn on a square, but only the pieces print. Slide left to hide the art outside the pieces, as the print will. Slide right to see it faintly, which helps you find something that has slipped off a piece.</p>
+      <p><b>Print view</b> shows exactly the file Printful receives.</p></details>
+    <details><summary>Use the effects: opacity, soft edges, glow, gradient</summary>
+      <p>They are under <b>Effects</b> in the Layer panel, for shapes and pictures. <b>Opacity</b> makes the layer see-through. <b>Soft edges</b> fades its edge into what is behind it. <b>Glow</b> adds a colored halo around its edge; it shows nothing on a layer that fills the whole piece. <b>Gradient</b> fades a shape from its own color into a second color, in the direction of the angle.</p></details>
+    <details><summary>Get a concept picture</summary>
+      <p>A concept is a picture of the whole shoe you are aiming for. It sits in the Concept panel so you and the AI can compare the design with it. Ask the shoe designer in chat to make concepts, or give it a picture and say it is the concept.</p></details>
+    <h3 class="keys-title">Keyboard shortcuts</h3>
+    <div class="keys">
+    <div><span>Nudge 1 mm</span><span><kbd>←</kbd> <kbd>→</kbd> <kbd>↑</kbd> <kbd>↓</kbd></span></div>
+    <div><span>Nudge 5 mm</span><span><kbd>Shift</kbd> + arrows</span></div>
+    <div><span>Nudge 0.2 mm</span><span><kbd>Alt</kbd> + arrows</span></div>
+    <div><span>Turn 1° (15° with Shift)</span><span><kbd>[</kbd> <kbd>]</kbd></span></div>
+    <div><span>Smaller / larger 2%</span><span><kbd>-</kbd> <kbd>=</kbd></span></div>
+    <div><span>Snap turn to 15° while dragging</span><span><kbd>Shift</kbd></span></div>
+    <div><span>Undo / redo</span><span><kbd>Ctrl Z</kbd> <kbd>Ctrl Y</kbd></span></div>
+    <div><span>Design / print view</span><span><kbd>P</kbd></span></div>
+    <div><span>Guides on / off</span><span><kbd>G</kbd></span></div>
+    <div><span>Deselect</span><span><kbd>Esc</kbd></span></div>
+    <div><span>Open or close this help</span><span><kbd>?</kbd></span></div>
+    </div>
+  </div>
+
+  <main>
+    <aside>
+      <div class="section">
+        <h2>Layers <span class="count" id="layer-count"></span>
+          <span class="spacer"></span>
+          <span class="add-wrap">
+            <button class="add-logo" id="add-logo" title="Put a logo on the shoe">+ Logo</button>
+            <span class="add-menu" id="add-menu">
+              <span id="logo-spots"></span>
+              <hr>
+              <span class="using" id="logo-using"></span>
+              <button id="logo-upload"><b>Use a logo file…</b><small>PNG, JPG, or WebP. A plain background is cleared.</small></button>
+              <input type="file" id="logo-input" accept="image/png,image/jpeg,image/webp" hidden>
+            </span>
+          </span>
+        </h2>
+        <div id="layers"></div>
+      </div>
+      <div class="section">
+        <p class="hint">Top of the list prints on top. Edits go into a draft. <b>Send to Printful</b> saves a new iteration folder; earlier iterations are never overwritten.</p>
+      </div>
+    </aside>
+
+    <section class="center">
+      <div class="toolbar">
+        <div class="seg" role="tablist">
+          <button id="mode-design" class="on" title="Edit layers on the template (P)">Design</button>
+          <button id="mode-print" title="Exactly what Printful receives (P)">Print view</button>
+        </div>
+        <span class="toggle on" id="guides-toggle" title="Cut lines, safe area, grid, and side labels (G)"><span class="switch"></span>Guides</span>
+        <label class="range-label" title="Your art is drawn on a square, but only the pieces print. Slide left to hide the art outside the pieces, as the print will. Slide right to see it faintly.">
+          Art outside pieces <input type="range" id="ghost" min="0" max="80" value="25">
+        </label>
+        <div class="spacer"></div>
+        <span class="chip" id="selected-chip">Nothing selected</span>
+      </div>
+      <div class="workspace" id="workspace">
+        <div id="ai-banner" role="status"><span class="pulse"></span><b id="ai-label">Cursor</b><span id="ai-step"></span><span id="ai-time">0:00</span><button id="ai-stop" title="Stop the agent">Stop</button></div>
+        <div id="mockup-banner" role="status"><span class="pulse"></span><b>Printful</b><span id="mockup-step">Hosting…</span><span id="mockup-time">0:00</span></div>
+        <div id="stage-wrap">
+          <div id="stage">
+            <div id="art"></div>
+            <div id="overlays"><img id="outside" alt=""><img id="zone" alt=""></div>
+            <div id="guides"><img id="lines" alt="" style="inset:0;width:100%;height:100%"></div>
+            <div id="labels"></div>
+            <div id="pair" aria-hidden="true"></div>
+            <div id="print-view"><div class="loading" id="print-loading">Rendering the print file…</div><img id="print-img" alt="Print file preview"></div>
+            <div id="selection-layer">
+              <div id="selection">
+                <div class="rot-stem"></div>
+                <div class="handle rot" data-handle="rotate" title="Drag to turn (Shift snaps to 15°)"></div>
+                <div class="handle nw" data-handle="scale"></div>
+                <div class="handle ne" data-handle="scale"></div>
+                <div class="handle sw" data-handle="scale"></div>
+                <div class="handle se" data-handle="scale"></div>
+                <div id="sel-label"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="statusbar">
+        <span id="cursor-pos">—</span>
+        <span>Drag to move · corners to resize · top dot to turn</span>
+        <div class="spacer"></div>
+        <span><kbd>?</kbd> help</span>
+      </div>
+    </section>
+
+    <aside class="right">
+      <div class="section ai" id="ai">
+        <h2><svg class="spark" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.2 6.3L20.5 10l-6.3 2.2L12 18.5l-2.2-6.3L3.5 10l6.3-1.7z"/></svg>AI designer</h2>
+        <div class="model-row">
+          <label for="model">Model</label>
+          <select id="model" title="The model the Cursor CLI agent uses"><option>Loading…</option></select>
+          <button class="mini" id="model-refresh" title="Check the model list again">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg>
+          </button>
+        </div>
+        <div class="ask">
+          <label for="ask-text">Tell the AI what to change</label>
+          <textarea id="ask-text" class="text-input" rows="3" maxlength="600" placeholder="For example: make the fox 20% bigger, or move the lettering closer to the heel"></textarea>
+          <button class="btn ai-go" id="ask-go" disabled title="The AI turns your words into edits on the shoe and print file you have open. They land in your draft, where Undo takes them back. Ctrl+Enter sends.">Ask the AI</button>
+        </div>
+        <div class="ai-buttons">
+          <button class="btn ai-go" id="run-one" disabled title="The AI critiques the current iteration and proposes moves. You accept or reject each one.">Run 1 iteration</button>
+          <button class="btn ai-go all" id="run-all" disabled title="Critique, accept the moves, and repeat until the stop rule is met, at most 5 iterations. You confirm the stop.">Run to completion</button>
+        </div>
+        <p class="note">The AI looks at your saved design and the latest Printful photo, scores it against your concept, and suggests changes for you to accept or reject. It runs through your Cursor account. <span id="tool-note"></span></p>
+        <div id="ai-panel"><p class="note">Unsaved board edits are saved as an iteration first, so the AI judges what you see.</p></div>
+        <div id="score-panel"></div>
+      </div>
+      <div class="section" id="inspector">
+        <h2>Layer</h2>
+        <p class="hint">Click art on the template, or a layer in the list, to adjust it.</p>
+      </div>
+      <div class="section">
+        <h2>Concept</h2>
+        <p class="note section-note">The picture of the whole shoe you are aiming for, to compare your design with.</p>
+        <div id="concept"></div>
+      </div>
+      <div class="section">
+        <h2>Latest Printful photo <span class="count" id="photo-iter"></span></h2>
+        <button class="btn primary" id="send-printful" title="Saves every change on the board (right and left shoe, every print file), then asks Printful for photos of the pair. Does not place an order.">Send to Printful</button>
+        <p class="note section-note">Photos of the last saved iteration on a real shoe. Sending does not place an order.</p>
+        <p class="hint" id="mockup-status"></p>
+        <div id="photos"></div>
+      </div>
+    </aside>
+  </main>
+
+  <div id="lightbox"><img alt=""><p></p></div>
+  <div id="toasts"></div>
+  <div id="alert" role="alertdialog" aria-modal="true" aria-labelledby="alert-title" aria-describedby="alert-text">
+    <div class="box"><h2 id="alert-title"></h2><p id="alert-text"></p><div><button class="btn primary" id="alert-ok">OK</button></div></div>
+  </div>
+
+  <script>
+  (() => {
+    // Every change the page sends carries the token the board put in this page.
+    const boardToken = "__BOARD_TOKEN__";
+    const plainFetch = window.fetch.bind(window);
+    // This design's own address: one board serves every design, each under /d/<slug>.
+    const boardBase = "__BOARD_BASE__";
+    const api = (url) => (url.startsWith("/api/") ? boardBase + url : url);
+    const fetch = (url, options) => {
+      url = api(url);
+      if (options && options.method === "POST") {
+        options = { ...options, headers: { ...(options.headers || {}), "X-Board-Token": boardToken } };
+      }
+      return plainFetch(url, options);
+    };
+    const $ = (selector, root = document) => root.querySelector(selector);
+    const icons = {
+      eye: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',
+      eyeOff: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3l18 18"/><path d="M10.6 5.1A10 10 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-3.2 4.2M6.6 6.6A17 17 0 0 0 2 12s3.5 7 10 7a9.6 9.6 0 0 0 5.4-1.6"/></svg>',
+      reset: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>',
+      lock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>',
+    };
+    // What each control does, shown when the pointer rests on its label.
+    const TIPS = {
+      "Wording": "The words printed on the shoe. Press Enter to apply.",
+      "Lettering style": "The typeface for the words.",
+      "Letter size": "How tall the letters are, in millimeters on the shoe.",
+      "Above the sole": "How far the bottom of the letters sits above the lowest edge they can use. A bigger number lifts the words higher on the shoe.",
+      "Center across": "Where the middle of this layer sits, measured from the left edge of the print file.",
+      "Center down": "Where the middle of this layer sits, measured from the top edge of the print file.",
+      "Left": "Where the left edge of this layer sits, measured from the left edge of the print file.",
+      "Top": "Where the top edge of this layer sits, measured from the top edge of the print file.",
+      "Scale": "The size of this layer as a percentage of the size it started at. 50 prints it half as big.",
+      "Turn (counterclockwise)": "Rotates this layer around its own center. 180 turns it upside down, which on the toe makes it read to someone facing the shoe.",
+      "Opacity": "How solid this layer is. Lower values let what is behind it show through.",
+      "Soft edges": "Fades the edge of this layer into what is behind it, over this many millimeters.",
+      "Glow": "A soft colored halo around the edge of this layer. It shows nothing on a layer that fills the whole piece.",
+      "Glow size": "How far the halo reaches beyond the edge.",
+      "Glow strength": "How bright the halo is.",
+      "Gradient": "Fades this shape from its own color into a second color.",
+      "Gradient angle": "The direction the color fades in. 0 fades left to right, 90 fades top to bottom.",
+      "Wordmark": "The words of the logo.",
+    };
+    const tip = (label) => (TIPS[label] ? ` title="${TIPS[label]}"` : "");
+    const KIND = { image: "Picture", rect: "Shape", polygon: "Shape", text: "Lettering", logo: "Logo", guide: "Guide" };
+    const SPOT_FALLBACK = { toe: "the toe panel", outside: "the outside half" };
+    const spotOf = (key) => (state && state.logo_spots && state.logo_spots[key]) || {};
+    const spotName = (key) => spotOf(key).short || SPOT_FALLBACK[key] || "its safe area";
+    const turnNote = (key) => spotOf(key).turn === 180
+      ? " It starts turned 180°, so it reads from the front of the shoe; check the front mockup."
+      : "";
+
+    let state = null;
+    let scene = null;
+    let selected = null;
+    let mode = "design";
+    let guides = true;
+    let background = null;
+    const tiles = {};
+    const undo = [];
+    const redo = [];
+    let busyCount = 0;
+    let gesture = null;
+    let keyEdit = null;
+    let keyTimer = null;
+    let photoIndex = 0;
+    let frontTurned = false;
+    try { frontTurned = localStorage.getItem("stepweave-front-turned") === "1"; } catch (e) {}
+
+    const stage = $("#stage");
+    const art = $("#art");
+    const selection = $("#selection");
+
+    // ---------- helpers ----------
+    function toast(message, kind = "") {
+      const item = document.createElement("div");
+      item.className = "toast " + kind;
+      item.textContent = message;
+      $("#toasts").append(item);
+      setTimeout(() => item.remove(), kind === "error" ? 6500 : 3800);
+    }
+    // The strong message: the same box on every shoe and every print file, for a change that was
+    // adjusted to fit ("adjusted") or not made at all ("refused").
+    function alertBox(message, kind = "refused") {
+      $("#alert").className = "on " + kind;
+      $("#alert-title").textContent = kind === "adjusted" ? "Your change was adjusted" : "Your change was not made";
+      $("#alert-text").textContent = message;
+      $("#alert-ok").focus();
+    }
+    function closeAlert() { $("#alert").className = ""; }
+    $("#alert-ok").addEventListener("click", closeAlert);
+    function busy(on, text) {
+      busyCount = Math.max(0, busyCount + (on ? 1 : -1));
+      if (text) $("#busy-text").textContent = text;
+      $("#busy").classList.toggle("on", busyCount > 0);
+    }
+    async function getJSON(url) {
+      const response = await fetch(url);
+      const payload = await response.json();
+      if (!response.ok) throw new Error(payload.error || response.statusText);
+      return payload;
+    }
+    async function postJSON(url, body) {
+      busy(true, "Rendering…");
+      try {
+        const response = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body || {}) });
+        const payload = await response.json();
+        if (!response.ok) throw new Error(payload.error || "The board could not save that.");
+        return payload;
+      } finally {
+        busy(false);
+      }
+    }
+    const layerOf = (name, source = scene) => source.layers.find((layer) => layer.name === name);
+    const isGuide = (layer) => !!layer.locked || layer.name.startsWith("guide-");
+    const printPx = () => scene.print_px;
+    const mmPerPx = () => scene.width_mm / scene.print_px;
+    const stageSize = () => stage.clientWidth;
+    const k = () => stageSize() / printPx();
+    const fmt = (value, digits = 1) => (Math.round(value * 10 ** digits) / 10 ** digits).toString();
+    const titleCase = (slug) => slug.split("-").map((word) => word[0].toUpperCase() + word.slice(1)).join(" ");
+    const sameLayer = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+    const esc = (text) => String(text ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+    function luminance(hex) {
+      const channels = [1, 3, 5].map((i) => parseInt(hex.substr(i, 2), 16) / 255)
+        .map((v) => (v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4)));
+      return 0.2126 * channels[0] + 0.7152 * channels[1] + 0.0722 * channels[2];
+    }
+    function contrast(a, b) {
+      const la = luminance(a), lb = luminance(b);
+      return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05);
+    }
+    function grade(ratio) {
+      if (ratio >= 4.5) return { color: "var(--ok)", text: "Easy to read" };
+      if (ratio >= 3) return { color: "var(--warn)", text: "Readable at this size" };
+      return { color: "var(--bad)", text: "Hard to read" };
+    }
+
+    // ---------- layout ----------
+    function fitStage() {
+      const area = $("#workspace").getBoundingClientRect();
+      const size = Math.max(320, Math.floor(Math.min(area.width, area.height) - 48));
+      stage.style.width = size + "px";
+      stage.style.height = size + "px";
+      drawSelection();
+    }
+    new ResizeObserver(fitStage).observe($("#workspace"));
+
+    function place(element, box) {
+      const p = printPx();
+      element.style.left = (box[0] / p) * 100 + "%";
+      element.style.top = (box[1] / p) * 100 + "%";
+      element.style.width = ((box[2] - box[0]) / p) * 100 + "%";
+      element.style.height = ((box[3] - box[1]) / p) * 100 + "%";
+    }
+
+    // ---------- layer tiles ----------
+    async function loadTile(name) {
+      const layer = layerOf(name);
+      const key = JSON.stringify(layer);
+      const tile = tiles[name] || (tiles[name] = { token: 0 });
+      if (tile.key === key && tile.url) return;
+      const token = ++tile.token;
+      busy(true, "Rendering " + name + "…");
+      try {
+        const response = await fetch("/api/layer.png?name=" + encodeURIComponent(name) + "&t=" + Date.now());
+        if (!response.ok) throw new Error((await response.json()).error || "Could not draw " + name);
+        const box = JSON.parse(response.headers.get("X-Box"));
+        const center = JSON.parse(response.headers.get("X-Center"));
+        const blob = await response.blob();
+        const url = URL.createObjectURL(blob);
+        const picture = new Image();
+        picture.src = url;
+        await picture.decode();
+        if (token !== tile.token) { URL.revokeObjectURL(url); return; }
+        const canvas = document.createElement("canvas");
+        canvas.width = picture.naturalWidth;
+        canvas.height = picture.naturalHeight;
+        const context = canvas.getContext("2d", { willReadFrequently: true });
+        context.drawImage(picture, 0, 0);
+        const alpha = context.getImageData(0, 0, canvas.width, canvas.height).data;
+        const old = tile.url;
+        Object.assign(tile, { key, url, box, center, alpha, w: canvas.width, h: canvas.height });
+        if (!tile.el) {
+          tile.el = document.createElement("img");
+          tile.el.alt = name;
+        }
+        tile.el.src = url;
+        tile.el.style.transform = "";
+        place(tile.el, box);
+        if (old) setTimeout(() => URL.revokeObjectURL(old), 2000);
+        stackLayers();
+        renderLayerList();
+        if (name === selected) { drawSelection(); renderInspectorThumb(); }
+      } catch (error) {
+        toast(error.message, "error");
+      } finally {
+        busy(false);
+      }
+    }
+
+    function stackLayers() {
+      art.innerHTML = "";
+      const grid = $("#guides");
+      grid.querySelectorAll("img.layer-guide").forEach((el) => el.remove());
+      scene.layers.forEach((layer) => {
+        const tile = tiles[layer.name];
+        if (!tile || !tile.el) return;
+        tile.el.style.display = layer.visible === false ? "none" : "";
+        if (isGuide(layer)) {
+          tile.el.classList.add("layer-guide");
+          tile.el.style.opacity = "0.2";
+          grid.prepend(tile.el);
+        } else {
+          art.append(tile.el);
+        }
+      });
+    }
+
+    async function refreshTiles(previous) {
+      const jobs = scene.layers
+        .filter((layer) => !previous || !sameLayer(layer, layerOf(layer.name, previous)))
+        .map((layer) => loadTile(layer.name));
+      await Promise.all(jobs);
+    }
+
+    function inBox(tile, p) {
+      if (!tile || !tile.box) return false;
+      const [x0, y0, x1, y1] = tile.box;
+      return p.x >= x0 && p.x < x1 && p.y >= y0 && p.y < y1;
+    }
+    function hitTest(x, y) {
+      const p = { x: x / k(), y: y / k() };
+      // A press inside the selected layer's frame keeps that layer, so a drag that starts
+      // in a gap between letters or birds does not pick up the sky behind it.
+      const current = selected && layerOf(selected);
+      if (current && !current.backdrop && current.visible !== false && inBox(tiles[selected], p)) return selected;
+      let hit = null;
+      for (let i = scene.layers.length - 1; i >= 0; i--) {
+        const layer = scene.layers[i];
+        if (isGuide(layer) || layer.visible === false) continue;
+        const tile = tiles[layer.name];
+        if (!tile || !tile.alpha || !inBox(tile, p)) continue;
+        const [x0, y0, x1, y1] = tile.box;
+        const ix = Math.min(tile.w - 1, Math.floor(((p.x - x0) / (x1 - x0)) * tile.w));
+        const iy = Math.min(tile.h - 1, Math.floor(((p.y - y0) / (y1 - y0)) * tile.h));
+        if (tile.alpha[(iy * tile.w + ix) * 4 + 3] > 16) { hit = layer; break; }
+      }
+      if (hit && !hit.backdrop) return hit.name;
+      // Lettering is thin. A press anywhere in its frame picks it before the backdrop.
+      for (let i = scene.layers.length - 1; i >= 0; i--) {
+        const layer = scene.layers[i];
+        if (layer.kind !== "text" || isGuide(layer) || layer.visible === false) continue;
+        if (inBox(tiles[layer.name], p)) return layer.name;
+      }
+      return hit ? hit.name : null;
+    }
+
+    // ---------- template overlays and labels ----------
+    function drawOverlays() {
+      // The address names the open shoe and print file, so the browser fetches the outline again when either changes.
+      const view = "&view=" + encodeURIComponent((state.shoe || "R") + "-" + (state.part || ""));
+      $("#outside").src = api("/api/overlay.png?kind=outside" + view);
+      $("#lines").src = api("/api/overlay.png?kind=lines" + view);
+      applyGhost();
+      const labels = $("#labels");
+      labels.innerHTML = "";
+      const marks = state.marks || {};
+      const p = printPx();
+      const tag = (text, x, y, kind = "") => {
+        const element = document.createElement("span");
+        element.className = "tag " + kind;
+        element.textContent = text;
+        element.style.left = (x / p) * 100 + "%";
+        element.style.top = (y / p) * 100 + "%";
+        labels.append(element);
+      };
+      (marks.halves || []).forEach((half) => {
+        const label = (half.label || "").toLowerCase();
+        const known = label === "outside" || label === "inside";
+        tag(known ? label : "side not confirmed", (half.box[0] + half.box[2]) / 2, half.box[3] - 48, known ? label : "");
+      });
+      applyGuides();
+    }
+    function applyGhost() {
+      $("#outside").style.opacity = String(1 - Number($("#ghost").value) / 100);
+    }
+    function applyGuides() {
+      $("#guides").style.display = guides ? "" : "none";
+      $("#labels").style.display = guides ? "" : "none";
+      $("#pair").style.display = guides ? "" : "none";
+      $("#guides-toggle").classList.toggle("on", guides);
+    }
+
+    // ---------- selection ----------
+    function drawSelection() {
+      if (!scene || !selected || mode !== "design") { selection.classList.remove("on"); return; }
+      const tile = tiles[selected];
+      if (!tile || !tile.box) { selection.classList.remove("on"); return; }
+      const layer = layerOf(selected);
+      place(selection, tile.box);
+      selection.style.transform = "";
+      selection.classList.add("on");
+      selection.classList.toggle("text", layer.kind === "text");
+      $("#sel-label").textContent = layer.name;
+    }
+
+    function select(name) {
+      if (name && isGuide(layerOf(name))) return;
+      selected = name;
+      background = null;
+      drawSelection();
+      renderLayerList();
+      renderInspector();
+      $("#selected-chip").textContent = name ? "Selected: " + name : "Nothing selected";
+      if (name && layerOf(name).kind === "text") loadBackground();
+      showZone();
+    }
+
+    function showZone() {
+      const zone = $("#zone");
+      const layer = selected && layerOf(selected);
+      if (!layer || layer.kind !== "logo") { zone.classList.remove("on"); return; }
+      const url = api("/api/overlay.png?kind=zone-" + (layer.placement || "toe") + "&view=" + encodeURIComponent(state.shoe || "R"));
+      if (zone.dataset.src !== url) { zone.src = url; zone.dataset.src = url; }
+      zone.classList.add("on");
+    }
+
+    function isAdded(name) {
+      return !state.original.layers.some((layer) => layer.name === name);
+    }
+
+    async function addLogo(spot) {
+      $("#add-menu").classList.remove("on");
+      pushUndo();
+      try {
+        const payload = await postJSON("/api/logo", { placement: spot });
+        await applyResult(payload);
+        select(state.logo_spots[spot].name);
+        toast(`Logo added to ${spotName(spot)}. It stays inside the green safe area.`, "ok");
+      } catch (error) {
+        undo.pop();
+        updateHistory();
+        alertBox(error.message, "refused");
+      }
+    }
+
+    async function removeLogo(name) {
+      pushUndo();
+      try {
+        await applyResult(await postJSON("/api/logo/remove", { name }));
+        select(null);
+      } catch (error) {
+        undo.pop();
+        updateHistory();
+        toast(error.message, "error");
+      }
+    }
+
+    function renderAddMenu() {
+      const spots = state.logo_spots || {};
+      const file = state.logo_file;
+      $("#logo-using").textContent = file
+        ? `Places your logo file, ${file.split("/").pop()}.`
+        : "Places the StepWeave wordmark. Add a file to place your own logo.";
+      const list = $("#logo-spots");
+      list.innerHTML = "";
+      Object.entries(spots).forEach(([key, spot]) => {
+        const button = document.createElement("button");
+        button.dataset.spot = key;
+        button.innerHTML = `<b>${esc(spot.label)}</b><small>${esc(spot.hint)}</small>`;
+        const taken = spot.name && layerOf(spot.name);
+        button.disabled = !spot.ready || !!taken;
+        button.title = !spot.ready ? spot.why || "" : taken ? "There is already a logo here. Select it to move it." : "";
+        button.addEventListener("click", (event) => { event.stopPropagation(); addLogo(key); });
+        list.append(button);
+      });
+    }
+    $("#add-logo").addEventListener("click", (event) => {
+      event.stopPropagation();
+      renderAddMenu();
+      $("#add-menu").classList.toggle("on");
+    });
+    $("#logo-upload").addEventListener("click", (event) => { event.stopPropagation(); $("#logo-input").click(); });
+    $("#logo-input").addEventListener("click", (event) => event.stopPropagation());
+    $("#logo-input").addEventListener("change", async () => {
+      const input = $("#logo-input");
+      const file = input.files[0];
+      input.value = "";
+      if (!file) return;
+      busy(true, "Adding the logo…");
+      try {
+        const response = await fetch("/api/logo/upload", {
+          method: "POST",
+          headers: { "Content-Type": "application/octet-stream", "X-Filename": encodeURIComponent(file.name) },
+          body: file,
+        });
+        const payload = await response.json();
+        if (!response.ok) throw new Error(payload.error || "The board could not read that file.");
+        state.logo_file = payload.logo_file;
+        renderAddMenu();
+        toast("Logo file saved. + Logo now places it. A logo already on the shoe keeps its old picture; remove it and add it again to swap.", "ok");
+      } catch (error) {
+        toast(error.message, "error");
+      } finally {
+        busy(false);
+      }
+    });
+    document.addEventListener("click", () => $("#add-menu").classList.remove("on"));
+
+    // ---------- previews and commits ----------
+    function previewTransform(name, t) {
+      const tile = tiles[name];
+      if (!tile || !tile.el) return;
+      const scale = k();
+      const ox = (tile.center[0] - tile.box[0]) * scale;
+      const oy = (tile.center[1] - tile.box[1]) * scale;
+      const dx = (t.dxmm / mmPerPx()) * scale;
+      const dy = (t.dymm / mmPerPx()) * scale;
+      const css = `translate(${dx}px, ${dy}px) rotate(${t.a}deg) scale(${t.s})`;
+      for (const element of [tile.el, name === selected ? selection : null]) {
+        if (!element) continue;
+        element.style.transformOrigin = `${ox}px ${oy}px`;
+        element.style.transform = css;
+      }
+    }
+    function clearPreview(name) {
+      const tile = tiles[name];
+      if (tile && tile.el) tile.el.style.transform = "";
+      selection.style.transform = "";
+    }
+
+    function changesFor(layer, t) {
+      const changes = {};
+      if (t.dxmm || t.dymm) {
+        if (layer.kind === "text") {
+          let x = Number(layer.x || 0);
+          let width = layer.width;
+          if (width === undefined || width === null || width === "") {
+            const back = (state.marks && state.marks.lettering) || [0, 0, printPx(), printPx()];
+            x = back[0] * mmPerPx();
+            width = ((back[2] - back[0]) * mmPerPx()) / Number(layer.scale || 1);
+          }
+          changes.x = x + t.dxmm;
+          changes.width = width;
+          changes.offset_mm = Math.max(0, Number(layer.offset_mm ?? 12) - t.dymm);
+        } else {
+          changes.x = Number(layer.x || 0) + t.dxmm;
+          changes.y = Number(layer.y || 0) + t.dymm;
+        }
+      }
+      if (t.s !== 1) changes.scale = Number(layer.scale || 1) * t.s;
+      if (t.a) changes.rotation = Number(layer.rotation || 0) - t.a;
+      return changes;
+    }
+
+    function pushUndo() {
+      undo.push(JSON.stringify(scene));
+      if (undo.length > 100) undo.shift();
+      redo.length = 0;
+      updateHistory();
+    }
+    function updateHistory() {
+      const running = document.body.classList.contains("ai-running");
+      $("#undo").disabled = running || undo.length === 0;
+      $("#redo").disabled = running || redo.length === 0;
+    }
+
+    async function applyResult(payload) {
+      const previous = scene;
+      scene = payload.scene;
+      state.changed = payload.changed;
+      if (payload.lettering_fit) state.lettering_fit = payload.lettering_fit;
+      if ("photo_note" in payload) { state.photo_note = payload.photo_note; renderPhotoNote(); }
+      if (selected && !layerOf(selected)) { selected = null; drawSelection(); }
+      renderHeader();
+      renderLayerList();
+      renderInspector();
+      showZone();
+      if (mode === "print") loadPrintView();
+      stackLayers();
+      await refreshTiles(previous);
+      stackLayers();
+      if (selected && layerOf(selected).kind === "text") loadBackground();
+    }
+
+    async function commit(name, changes) {
+      if (!Object.keys(changes).length) { clearPreview(name); return; }
+      pushUndo();
+      try {
+        const payload = await postJSON("/api/layer", { name, changes });
+        await applyResult(payload);
+        if (payload.notice) alertBox(payload.notice, "adjusted");
+      } catch (error) {
+        undo.pop();
+        updateHistory();
+        clearPreview(name);
+        renderInspector();
+        alertBox(error.message, "refused");
+      }
+    }
+
+    async function resetLayer(name) {
+      pushUndo();
+      try {
+        await applyResult(await postJSON("/api/reset", { name }));
+        toast(`${name} is back to ${state.based_on}.`, "ok");
+      } catch (error) {
+        undo.pop();
+        updateHistory();
+        toast(error.message, "error");
+      }
+    }
+
+    async function history(from, to) {
+      if (!from.length) return;
+      const target = from.pop();
+      to.push(JSON.stringify(scene));
+      updateHistory();
+      try {
+        await applyResult(await postJSON("/api/draft", { scene: JSON.parse(target) }));
+      } catch (error) {
+        to.pop();
+        from.push(target);
+        updateHistory();
+        toast(error.message, "error");
+      }
+    }
+
+    // ---------- pointer gestures ----------
+    function stagePoint(event) {
+      const rect = stage.getBoundingClientRect();
+      return { x: event.clientX - rect.left, y: event.clientY - rect.top };
+    }
+    stage.addEventListener("pointerdown", (event) => {
+      if (mode !== "design" || !scene) return;
+      const point = stagePoint(event);
+      const handle = event.target.dataset && event.target.dataset.handle;
+      let name = selected;
+      if (!handle) {
+        name = hitTest(point.x, point.y);
+        if (name !== selected) select(name);
+        if (!name) return;
+      }
+      const tile = tiles[name];
+      if (!tile || !tile.center) return;
+      const center = { x: tile.center[0] * k(), y: tile.center[1] * k() };
+      gesture = {
+        name, kind: handle || "move", start: point, center, moved: false,
+        layer: JSON.parse(JSON.stringify(layerOf(name))),
+        t: { dxmm: 0, dymm: 0, s: 1, a: 0 },
+      };
+      try { stage.setPointerCapture(event.pointerId); } catch (error) { /* capture is optional */ }
+      event.preventDefault();
+    });
+    stage.addEventListener("pointermove", (event) => {
+      const point = stagePoint(event);
+      if (scene) {
+        const mm = (value) => fmt((value / k()) * mmPerPx(), 0);
+        $("#cursor-pos").textContent = `x ${mm(point.x)} mm · y ${mm(point.y)} mm`;
+      }
+      if (!gesture) return;
+      const g = gesture;
+      const dx = point.x - g.start.x;
+      const dy = point.y - g.start.y;
+      if (!g.moved && Math.hypot(dx, dy) < 3) return;
+      g.moved = true;
+      if (g.kind === "move") {
+        g.t.dxmm = (dx / k()) * mmPerPx();
+        g.t.dymm = (dy / k()) * mmPerPx();
+      } else if (g.kind === "scale") {
+        const d0 = Math.hypot(g.start.x - g.center.x, g.start.y - g.center.y) || 1;
+        const d1 = Math.hypot(point.x - g.center.x, point.y - g.center.y);
+        g.t.s = Math.min(10 / (g.layer.scale || 1), Math.max(0.05 / (g.layer.scale || 1), d1 / d0));
+      } else if (g.kind === "rotate") {
+        const a0 = Math.atan2(g.start.y - g.center.y, g.start.x - g.center.x);
+        const a1 = Math.atan2(point.y - g.center.y, point.x - g.center.x);
+        let delta = ((a1 - a0) * 180) / Math.PI;
+        if (event.shiftKey) {
+          const target = Math.round((Number(g.layer.rotation || 0) - delta) / 15) * 15;
+          delta = Number(g.layer.rotation || 0) - target;
+        }
+        g.t.a = delta;
+      }
+      previewTransform(g.name, g.t);
+      showLiveValues(g);
+    });
+    function endGesture() {
+      if (!gesture) return;
+      const g = gesture;
+      gesture = null;
+      if (!g.moved) return;
+      commit(g.name, changesFor(g.layer, g.t));
+    }
+    stage.addEventListener("pointerup", endGesture);
+    stage.addEventListener("pointercancel", () => { if (gesture) clearPreview(gesture.name); gesture = null; });
+
+    function showLiveValues(g) {
+      const parts = [];
+      if (g.kind === "move") parts.push(`moved ${fmt(g.t.dxmm)} , ${fmt(g.t.dymm)} mm`);
+      if (g.kind === "scale") parts.push(`${fmt(Number(g.layer.scale || 1) * g.t.s * 100, 0)}%`);
+      if (g.kind === "rotate") parts.push(`${fmt(Number(g.layer.rotation || 0) - g.t.a, 0)}°`);
+      $("#sel-label").textContent = `${g.name} · ${parts.join(" ")}`;
+    }
+
+    // ---------- keyboard ----------
+    function keyNudge(change) {
+      if (!selected) return;
+      const layer = layerOf(selected);
+      if (!keyEdit || keyEdit.name !== selected) {
+        keyEdit = { name: selected, layer: JSON.parse(JSON.stringify(layer)), t: { dxmm: 0, dymm: 0, s: 1, a: 0 } };
+      }
+      if (change.a && layer.kind === "text") { toast("Lettering follows the sole curve. Move it or change its height instead."); return; }
+      keyEdit.t.dxmm += change.dxmm || 0;
+      keyEdit.t.dymm += change.dymm || 0;
+      keyEdit.t.a += change.a || 0;
+      keyEdit.t.s *= change.s || 1;
+      previewTransform(keyEdit.name, keyEdit.t);
+      clearTimeout(keyTimer);
+      keyTimer = setTimeout(() => {
+        const edit = keyEdit;
+        keyEdit = null;
+        commit(edit.name, changesFor(edit.layer, edit.t));
+      }, 380);
+    }
+    document.addEventListener("keydown", (event) => {
+      const typing = ["INPUT", "TEXTAREA"].includes(document.activeElement.tagName);
+      const ctrl = event.ctrlKey || event.metaKey;
+      if ($("#alert").classList.contains("on")) {
+        if (event.key === "Escape" || event.key === "Enter") { event.preventDefault(); closeAlert(); }
+        return;
+      }
+      if (ctrl && event.key.toLowerCase() === "z" && !typing) {
+        event.preventDefault();
+        event.shiftKey ? history(redo, undo) : history(undo, redo);
+        return;
+      }
+      if (ctrl && event.key.toLowerCase() === "y" && !typing) { event.preventDefault(); history(redo, undo); return; }
+      if (typing) return;
+      if (event.key === "Escape") { select(null); $("#lightbox").classList.remove("on"); $("#shortcuts").classList.remove("on"); return; }
+      if (event.key === "?") { $("#shortcuts").classList.toggle("on"); return; }
+      if (event.key.toLowerCase() === "p") { setMode(mode === "design" ? "print" : "design"); return; }
+      if (event.key.toLowerCase() === "g") { guides = !guides; applyGuides(); return; }
+      if (!selected || mode !== "design") return;
+      const step = event.shiftKey ? 5 : event.altKey ? 0.2 : 1;
+      const moves = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, -step], ArrowDown: [0, step] };
+      if (moves[event.key]) { event.preventDefault(); keyNudge({ dxmm: moves[event.key][0], dymm: moves[event.key][1] }); return; }
+      if (event.key === "[" || event.key === "{") { keyNudge({ a: -(event.shiftKey ? 15 : 1) }); return; }
+      if (event.key === "]" || event.key === "}") { keyNudge({ a: event.shiftKey ? 15 : 1 }); return; }
+      if (event.key === "-" || event.key === "_") { keyNudge({ s: 0.98 }); return; }
+      if (event.key === "=" || event.key === "+") { keyNudge({ s: 1.02 }); return; }
+    });
+
+    // ---------- panels ----------
+    // Two shoes seen from above, toes up. The left shoe is the right one mirrored.
+    function drawPair() {
+      const laces = state.style === "slip-on" ? "" :
+        '<path class="detail" d="M14 30h12M14 38h12M14 46h12"/>';
+      const shoe = (lit, mirror) =>
+        `<svg viewBox="0 0 40 100" class="${lit ? "lit" : ""}"><g${mirror ? ' transform="translate(40 0) scale(-1 1)"' : ""}>` +
+        '<path class="shoe" d="M18 3C28 3 36 16 36 33c0 12-4 20-4 33 0 16-3 31-13 31S8 82 8 66c0-13-4-21-4-33C4 16 9 3 18 3z"/>' +
+        '<path class="detail" d="M20 56c5 0 8 6 8 15s-3 17-8 17-8-8-8-17 3-15 8-15z"/>' + laces + "</g></svg>";
+      const left = state.shoe === "L";
+      $("#pair").innerHTML = shoe(left, true) + shoe(!left, false);
+    }
+    let leftNoticed = false;
+    function renderHeader() {
+      drawPair();
+      const designs = state.designs || [];
+      const picker = $("#design-picker");
+      // With more than one design the name is a picker. Each design opens at its own address, so two tabs can show two designs.
+      picker.hidden = designs.length < 2;
+      $("#design-name").hidden = designs.length >= 2;
+      if (designs.length >= 2) {
+        picker.innerHTML = designs.map((item) => `<option value="${esc(item.slug)}">${esc(item.name)}</option>`).join("");
+        picker.value = state.slug;
+        picker.onchange = () => { window.location.href = "/d/" + encodeURIComponent(picker.value) + "/"; };
+      }
+      $("#design-name").textContent = titleCase(state.slug);
+      const cutNames = { mens: "Men's", womens: "Women's" };
+      const cut = $("#cut-chip");
+      // The whole shoe, as its profile names it: "Men's low-top lace-up canvas".
+      const full = state.shoe_title ? state.shoe_title[0].toUpperCase() + state.shoe_title.slice(1) : cutNames[state.cut] || "";
+      cut.hidden = !full;
+      cut.textContent = full;
+      cut.title = "The shoe this design is for";
+      const leftOn = state.shoe === "L";
+      // Say once, each time the left shoe is opened, that its edits do not go back to the right shoe.
+      if (leftOn && !leftNoticed) $("#left-notice").showModal();
+      leftNoticed = leftOn;
+      const unlocked = !!state.left_unlocked;
+      $("#shoe-R").classList.toggle("on", !leftOn);
+      $("#shoe-L").classList.toggle("on", leftOn);
+      $("#shoe-R").setAttribute("aria-selected", leftOn ? "false" : "true");
+      $("#shoe-L").setAttribute("aria-selected", leftOn ? "true" : "false");
+      $("#shoe-L").disabled = !unlocked;
+      $("#shoe-L").title = unlocked
+        ? "Edit the mirrored left shoe with upright lettering"
+        : "The left shoe unlocks after the right shoe passes the stop rule";
+      $("#shoe-R").title = leftOn ? "Switch back to the right shoe" : "You are editing the right shoe";
+      const parts = state.parts || [];
+      const tabs = $("#part-switch");
+      tabs.hidden = parts.length < 2;
+      tabs.innerHTML = "";
+      parts.forEach((part) => {
+        const button = document.createElement("button");
+        button.textContent = part.title.charAt(0).toUpperCase() + part.title.slice(1);
+        button.classList.toggle("on", part.name === state.part);
+        button.title = part.name === state.part
+          ? `You are editing the ${part.title} print file`
+          : `Open the ${part.title} print file`;
+        button.addEventListener("click", () => switchPart(part.name, part.title));
+        tabs.append(button);
+      });
+      document.title = `${leftOn ? "Left" : "Right"} shoe · ${titleCase(state.slug)} · StepWeave`;
+      $("#base-chip").innerHTML = `Draft from <strong>${esc(state.based_on)}</strong>`;
+      const count = state.changed.length;
+      const chip = $("#changes-chip");
+      chip.hidden = count === 0;
+      chip.textContent = count === 1 ? "1 layer changed" : `${count} layers changed`;
+      $("#discard").hidden = count === 0;
+      const score = $("#score-chip");
+      score.hidden = state.score === null || state.score === undefined;
+      if (!score.hidden) {
+        score.innerHTML = `Score <strong>${esc(state.score)} / 10</strong>`;
+        score.classList.toggle("good", Number(state.score) >= 8);
+      }
+      const final = state.final || {};
+      $("#finalize").textContent = final.written && !final.stale ? "Finalized ✓" : "Finalize…";
+      renderScore();
+    }
+
+    function switchShoe(shoe) {
+      if (!state || state.shoe === shoe) return;
+      if (shoe === "L" && !state.left_unlocked) {
+        toast("Confirm the right-shoe stop rule first.", "error");
+        return;
+      }
+      return openView("/api/shoe", { shoe },
+        shoe === "L" ? "Opening the left shoe…" : "Opening the right shoe…",
+        shoe === "L" ? "Left shoe open. Lettering is drawn upright." : "Right shoe open.");
+    }
+    function switchPart(part, title) {
+      if (!state || state.part === part) return;
+      return openView("/api/part", { part }, `Opening the ${title} file…`, `The ${title} print file is open.`);
+    }
+    async function openView(url, body, working, done) {
+      busy(true, working);
+      try {
+        const response = await fetch(url, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(body),
+        });
+        const payload = await response.json();
+        if (!response.ok) throw new Error(payload.error || "Could not open that view.");
+        state = payload;
+        scene = state.scene;
+        selected = null;
+        undo.length = 0;
+        redo.length = 0;
+        renderHeader();
+        fitStage();
+        drawOverlays();
+        renderReferences();
+        renderLayerList();
+        renderInspector();
+        await refreshTiles(null);
+        stackLayers();
+        showZone();
+        if (mode === "print") loadPrintView();
+        toast(done, "ok");
+      } catch (error) {
+        toast(error.message, "error");
+      } finally {
+        busy(false);
+      }
+    }
+    $("#shoe-L").addEventListener("click", () => switchShoe("L"));
+    $("#shoe-R").addEventListener("click", () => switchShoe("R"));
+
+    function renderLayerList() {
+      const list = $("#layers");
+      list.innerHTML = "";
+      const printing = scene.layers.filter((layer) => !isGuide(layer)).slice().reverse();
+      const locked = scene.layers.filter(isGuide);
+      $("#layer-count").textContent = printing.length;
+      const row = (layer) => {
+        const element = document.createElement("div");
+        const guide = isGuide(layer);
+        const changed = state.changed.includes(layer.name);
+        element.className = "layer" + (layer.name === selected ? " selected" : "") + (guide ? " locked" : "") + (layer.visible === false ? " hidden" : "");
+        const tile = tiles[layer.name];
+        const fill = /^#[0-9A-Fa-f]{6}$/.test(String(layer.fill || "")) ? layer.fill : "#000000";
+        const swatch = layer.kind === "text" || (layer.kind === "logo" && !layer.file) ? `<span class="chip-color" style="background:${fill}"></span>` : "";
+        const kindLabel = layer.kind === "text"
+          ? `“${esc(layer.text || "")}”`
+          : layer.kind === "logo"
+            ? `Logo · ${esc(spotName(layer.placement || "toe"))}`
+            : esc(KIND[layer.kind] || layer.kind);
+        element.innerHTML = `
+          <div class="thumb">${tile && tile.url ? `<img src="${esc(tile.url)}" alt="">` : ""}</div>
+          <div class="meta">
+            <div class="name">${changed ? '<span class="dot" title="Changed from ' + esc(state.based_on) + '"></span>' : ""}<span>${esc(layer.name)}</span></div>
+            <div class="kind">${swatch} ${kindLabel}</div>
+          </div>
+          <div class="row-actions"></div>`;
+        const actions = $(".row-actions", element);
+        if (guide) {
+          actions.innerHTML = `<span class="mini" title="Locked to the template">${icons.lock}</span>`;
+        } else {
+          const eye = document.createElement("button");
+          eye.className = "mini";
+          eye.title = layer.visible === false ? "Show layer" : "Hide layer";
+          eye.innerHTML = layer.visible === false ? icons.eyeOff : icons.eye;
+          eye.addEventListener("click", (event) => { event.stopPropagation(); commit(layer.name, { visible: layer.visible === false }); });
+          const reset = document.createElement("button");
+          reset.className = "mini";
+          const added = isAdded(layer.name) || layer.kind === "logo";
+          reset.title = added ? "Remove the logo" : `Reset to ${state.based_on}`;
+          reset.innerHTML = icons.reset;
+          reset.disabled = !changed && !added;
+          reset.addEventListener("click", (event) => {
+            event.stopPropagation();
+            added ? removeLogo(layer.name) : resetLayer(layer.name);
+          });
+          actions.append(eye, reset);
+          element.addEventListener("click", () => select(layer.name));
+        }
+        return element;
+      };
+      printing.forEach((layer) => list.append(row(layer)));
+      if (locked.length) {
+        const label = document.createElement("div");
+        label.className = "group-label";
+        label.textContent = "Template guides";
+        list.append(label);
+        locked.forEach((layer) => list.append(row(layer)));
+      }
+    }
+
+    function numberField(label, value, unit, onCommit, options = {}) {
+      const wrap = document.createElement("div");
+      wrap.className = "field";
+      wrap.innerHTML = `<label${tip(label)}>${label}</label><span class="num"><input type="number" step="${options.step || 0.5}" value="${value}"><span>${unit}</span></span>`;
+      const input = $("input", wrap);
+      input.addEventListener("change", () => {
+        const number = Number(input.value);
+        if (Number.isFinite(number)) onCommit(number);
+      });
+      input.addEventListener("keydown", (event) => { if (event.key === "Enter") input.blur(); });
+      if (options.slider) {
+        const slider = document.createElement("div");
+        slider.className = "slider-row";
+        slider.innerHTML = `<input type="range" min="${options.slider[0]}" max="${options.slider[1]}" step="${options.slider[2]}" value="${value}">`;
+        const range = $("input", slider);
+        range.addEventListener("input", () => { input.value = range.value; options.onPreview && options.onPreview(Number(range.value)); });
+        range.addEventListener("change", () => onCommit(Number(range.value)));
+        wrap.append(slider);
+      }
+      return wrap;
+    }
+
+    function renderInspectorThumb() {
+      const thumb = $("#inspector .selected-title .thumb");
+      const tile = tiles[selected];
+      if (thumb && tile && tile.url) thumb.innerHTML = `<img src="${tile.url}" alt="">`;
+    }
+
+    function renderInspector() {
+      const panel = $("#inspector");
+      if (!selected) {
+        panel.innerHTML = `<h2>Layer</h2><p class="hint">Click art on the template, or a layer in the list, to adjust it.<br><br>Drag to move · corners to resize · the top dot turns it.</p>`;
+        return;
+      }
+      const layer = layerOf(selected);
+      const changed = state.changed.includes(layer.name);
+      panel.innerHTML = `
+        <h2>Layer</h2>
+        <div class="selected-title"><div class="thumb"></div><div><b>${layer.name}</b><span>${KIND[layer.kind] || layer.kind}${changed ? " · changed from " + state.based_on : " · same as " + state.based_on}</span></div></div>`;
+      renderInspectorThumb();
+      const name = layer.name;
+      const scalePct = Number(layer.scale || 1) * 100;
+      if (layer.kind === "text") {
+        const words = document.createElement("div");
+        words.innerHTML = `<div class="field" style="grid-template-columns:1fr"><label${tip("Wording")}>Wording</label><input class="text-input" maxlength="60" value=""></div>`;
+        const input = $("input", words);
+        input.value = layer.text || "";
+        input.addEventListener("change", () => commit(name, { text: input.value }));
+        input.addEventListener("keydown", (event) => { if (event.key === "Enter") input.blur(); });
+        panel.append(words);
+        const fit = (state.lettering_fit || {})[name];
+        if (fit && !fit.fits) {
+            const warn = document.createElement("p");
+            warn.className = "hint warn";
+            warn.textContent = `This wording needs ${fit.needs_mm} mm and the level stretch it runs along is ${fit.room_mm} mm. ` +
+              "Letters past the end are not printed. Shorten the wording or lower the size.";
+            panel.append(warn);
+        }
+        panel.append(fontPicker(layer));
+        const two = document.createElement("div");
+        two.className = "two";
+        two.append(
+          numberField("Letter size", fmt(Number(layer.size_mm || 8)), "mm", (v) => commit(name, { size_mm: v }), { step: 0.5 }),
+          numberField("Above the sole", fmt(Number(layer.offset_mm ?? 12)), "mm", (v) => commit(name, { offset_mm: v }), { step: 1 }),
+        );
+        panel.append(two);
+        panel.append(numberField("Scale", fmt(scalePct, 0), "%", (v) => commit(name, { scale: v / 100 }), {
+          step: 1, slider: [20, 300, 1], onPreview: (v) => previewTransform(name, { dxmm: 0, dymm: 0, a: 0, s: v / scalePct }),
+        }));
+        panel.append(palettePicker(layer));
+        const note = document.createElement("p");
+        note.className = "note";
+        note.textContent = "Lettering follows the sole curve, so it does not turn. Drag it along the panel, or up and down to change its height above the sole.";
+        panel.append(note);
+      } else if (layer.kind === "logo" && layer.file) {
+        const two = document.createElement("div");
+        two.className = "two";
+        two.append(
+          numberField("Center across", fmt(Number(layer.x || 0)), "mm", (v) => commit(name, { x: v })),
+          numberField("Center down", fmt(Number(layer.y || 0)), "mm", (v) => commit(name, { y: v })),
+        );
+        panel.append(two);
+        panel.append(numberField("Scale", fmt(scalePct, 0), "%", (v) => commit(name, { scale: v / 100 }), {
+          step: 1, slider: [20, 300, 1], onPreview: (v) => previewTransform(name, { dxmm: 0, dymm: 0, a: 0, s: v / scalePct }),
+        }));
+        const rotation = Number(layer.rotation || 0);
+        panel.append(numberField("Turn (counterclockwise)", fmt(rotation, 1), "°", (v) => commit(name, { rotation: v }), {
+          step: 1, slider: [-180, 180, 1], onPreview: (v) => previewTransform(name, { dxmm: 0, dymm: 0, s: 1, a: rotation - v }),
+        }));
+        const note = document.createElement("p");
+        note.className = "note";
+        note.textContent = `Your logo file, ${String(layer.file).split("/").pop()}. It keeps its own colors and stays inside the green safe area on ${spotName(layer.placement || "toe")}; a drag stops at the edge.` +
+          turnNote(layer.placement || "toe");
+        panel.append(note);
+      } else if (layer.kind === "logo") {
+        const words = document.createElement("div");
+        words.innerHTML = `<div class="field" style="grid-template-columns:1fr"><label${tip("Wordmark")}>Wordmark</label><input class="text-input" maxlength="60"></div>`;
+        const input = $("input", words);
+        input.value = layer.text || "StepWeave";
+        input.addEventListener("change", () => commit(name, { text: input.value }));
+        input.addEventListener("keydown", (event) => { if (event.key === "Enter") input.blur(); });
+        panel.append(words, fontPicker(layer));
+        const two = document.createElement("div");
+        two.className = "two";
+        two.append(
+          numberField("Center across", fmt(Number(layer.x || 0)), "mm", (v) => commit(name, { x: v })),
+          numberField("Center down", fmt(Number(layer.y || 0)), "mm", (v) => commit(name, { y: v })),
+        );
+        panel.append(two);
+        panel.append(numberField("Letter size", fmt(Number(layer.size_mm || 10)), "mm", (v) => commit(name, { size_mm: v }), { step: 0.5 }));
+        panel.append(numberField("Scale", fmt(scalePct, 0), "%", (v) => commit(name, { scale: v / 100 }), {
+          step: 1, slider: [20, 300, 1], onPreview: (v) => previewTransform(name, { dxmm: 0, dymm: 0, a: 0, s: v / scalePct }),
+        }));
+        const rotation = Number(layer.rotation || 0);
+        panel.append(numberField("Turn (counterclockwise)", fmt(rotation, 1), "°", (v) => commit(name, { rotation: v }), {
+          step: 1, slider: [-180, 180, 1], onPreview: (v) => previewTransform(name, { dxmm: 0, dymm: 0, s: 1, a: rotation - v }),
+        }));
+        panel.append(palettePicker(layer, false));
+        const note = document.createElement("p");
+        note.className = "note";
+        note.textContent = `The StepWeave wordmark. To place your own logo, use + Logo → Use a logo file. It stays inside the green safe area on ${spotName(layer.placement || "toe")}; a drag stops at the edge.` +
+          turnNote(layer.placement || "toe");
+        panel.append(note);
+      } else {
+        const two = document.createElement("div");
+        two.className = "two";
+        two.append(
+          numberField("Left", fmt(Number(layer.x || 0)), "mm", (v) => commit(name, { x: v })),
+          numberField("Top", fmt(Number(layer.y || 0)), "mm", (v) => commit(name, { y: v })),
+        );
+        panel.append(two);
+        panel.append(numberField("Scale", fmt(scalePct, 0), "%", (v) => commit(name, { scale: v / 100 }), {
+          step: 1, slider: [10, 300, 1], onPreview: (v) => previewTransform(name, { dxmm: 0, dymm: 0, a: 0, s: v / scalePct }),
+        }));
+        const rotation = Number(layer.rotation || 0);
+        panel.append(numberField("Turn (counterclockwise)", fmt(rotation, 1), "°", (v) => commit(name, { rotation: v }), {
+          step: 1, slider: [-180, 180, 1], onPreview: (v) => previewTransform(name, { dxmm: 0, dymm: 0, s: 1, a: rotation - v }),
+        }));
+      }
+      const actions = document.createElement("div");
+      actions.className = "actions";
+      const hide = document.createElement("button");
+      hide.className = "btn";
+      hide.innerHTML = (layer.visible === false ? icons.eye : icons.eyeOff) + (layer.visible === false ? "Show" : "Hide");
+      hide.addEventListener("click", () => commit(name, { visible: layer.visible === false }));
+      const reset = document.createElement("button");
+      reset.className = "btn";
+      const added = isAdded(name) || layer.kind === "logo";
+      reset.innerHTML = icons.reset + (added ? "Remove logo" : `Reset to ${state.based_on}`);
+      reset.disabled = !changed && !added;
+      reset.addEventListener("click", () => (added ? removeLogo(name) : resetLayer(name)));
+      actions.append(hide, reset);
+      panel.append(actions);
+      if (layer.kind !== "logo") panel.append(effectsBox(layer));
+      if (layer.kind === "image") panel.append(redrawBox(layer));
+    }
+
+    function effectsBox(layer) {
+      const name = layer.name;
+      const box = document.createElement("details");
+      box.className = "effects";
+      box.open = Boolean(layer.opacity != null || layer.feather_mm || layer.glow || layer.gradient);
+      box.innerHTML = `<summary>Effects</summary>`;
+      const colorSelect = (current, onPick) => {
+        const select = document.createElement("select");
+        state.palette.colors.forEach((color) => {
+          const option = document.createElement("option");
+          option.value = color.hex;
+          option.textContent = `${color.label} ${color.hex}`;
+          option.selected = Boolean(current) && current.toUpperCase() === color.hex;
+          select.append(option);
+        });
+        select.addEventListener("change", () => onPick(select.value));
+        return select;
+      };
+      const toggleRow = (label, on, onToggle) => {
+        const row = document.createElement("div");
+        row.className = "fx-row";
+        row.innerHTML = `<label${tip(label)}><input type="checkbox" ${on ? "checked" : ""}> ${label}</label>`;
+        $("input", row).addEventListener("change", (event) => onToggle(event.target.checked));
+        box.append(row);
+        return row;
+      };
+      const opacity = layer.opacity == null ? 100 : Number(layer.opacity) * 100;
+      box.append(numberField("Opacity", fmt(opacity, 0), "%", (v) => commit(name, { opacity: v >= 100 ? "" : v / 100 }), { step: 5, slider: [5, 100, 5] }));
+      if (layer.kind !== "text") {
+        box.append(numberField("Soft edges", fmt(Number(layer.feather_mm || 0)), "mm", (v) => commit(name, { feather_mm: v }), { step: 0.5, slider: [0, 20, 0.5] }));
+      }
+      const glow = layer.glow;
+      const glowColor = (glow && glow.color) || "#FAAF2C";
+      const glowRow = toggleRow("Glow", Boolean(glow), (on) =>
+        commit(name, { glow: on ? { color: state.palette.colors.some((c) => c.hex === glowColor) ? glowColor : state.palette.colors[0].hex, radius_mm: 4, strength: 0.8 } : null }));
+      if (glow) {
+        glowRow.append(colorSelect(glow.color, (hex) => commit(name, { glow: { ...glow, color: hex } })));
+        box.append(numberField("Glow size", fmt(Number(glow.radius_mm)), "mm", (v) => commit(name, { glow: { ...glow, radius_mm: v } }), { step: 0.5, slider: [0.5, 30, 0.5] }));
+        box.append(numberField("Glow strength", fmt(Number(glow.strength) * 100, 0), "%", (v) => commit(name, { glow: { ...glow, strength: v / 100 } }), { step: 5, slider: [5, 100, 5] }));
+      }
+      if (layer.kind === "rect" || layer.kind === "polygon") {
+        const gradient = layer.gradient;
+        const gradientRow = toggleRow("Gradient", Boolean(gradient), (on) =>
+          commit(name, { gradient: on ? { to: state.palette.colors[0].hex, angle: 90 } : null }));
+        if (gradient) {
+          gradientRow.append(colorSelect(gradient.to, (hex) => commit(name, { gradient: { ...gradient, to: hex } })));
+          box.append(numberField("Gradient angle", fmt(Number(gradient.angle)), "°", (v) => commit(name, { gradient: { ...gradient, angle: v } }), { step: 5, slider: [0, 355, 5] }));
+        }
+      }
+      return box;
+    }
+
+    const fontFaces = {};
+    function fontFamily(id) {
+      if (!fontFaces[id]) {
+        const family = "board-font-" + Object.keys(fontFaces).length;
+        const face = new FontFace(family, `url("${boardBase}/api/font?id=${encodeURIComponent(id)}")`);
+        fontFaces[id] = family;
+        face.load().then((loaded) => document.fonts.add(loaded)).catch(() => {});
+      }
+      return `"${fontFaces[id]}", sans-serif`;
+    }
+    function currentFont(layer) {
+      const fonts = state.fonts || [];
+      if (layer.font) return fonts.find((item) => item.id === layer.font) || { id: layer.font, label: layer.font.split(/[\\/]/).pop() };
+      return fonts.find((item) => item.label === "Arial Bold") || { id: "", label: "Default bold" };
+    }
+    function fontPicker(layer) {
+      const wrap = document.createElement("div");
+      wrap.className = "font-field";
+      const words = layer.text || "Lettering";
+      const current = currentFont(layer);
+      wrap.innerHTML = `<label${tip("Lettering style")}>Lettering style</label>`;
+      const pick = document.createElement("button");
+      pick.className = "font-pick";
+      pick.title = "Choose the lettering style";
+      pick.innerHTML = `<span class="sample"></span><span class="name"></span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg>`;
+      $(".sample", pick).textContent = words;
+      $(".name", pick).textContent = current.label;
+      if (current.id) $(".sample", pick).style.fontFamily = fontFamily(current.id);
+      const menu = document.createElement("div");
+      menu.className = "font-menu";
+      let group = null;
+      (state.fonts || []).forEach((font) => {
+        if (font.group !== group) {
+          group = font.group;
+          const head = document.createElement("div");
+          head.className = "group";
+          head.textContent = group;
+          menu.append(head);
+        }
+        const option = document.createElement("button");
+        option.className = "font-option" + (font.id === current.id ? " on" : "");
+        option.innerHTML = `<span class="sample"></span><span class="name"></span>`;
+        $(".sample", option).textContent = words;
+        $(".sample", option).style.fontFamily = fontFamily(font.id);
+        $(".name", option).textContent = font.label;
+        option.addEventListener("click", () => {
+          menu.classList.remove("on");
+          if (font.id !== current.id) commit(layer.name, { font: font.id });
+        });
+        menu.append(option);
+      });
+      pick.addEventListener("click", (event) => {
+        event.stopPropagation();
+        const open = !menu.classList.contains("on");
+        menu.classList.toggle("on", open);
+        pick.classList.toggle("open", open);
+        if (open) ($(".font-option.on", menu) || menu).scrollIntoView({ block: "nearest" });
+      });
+      wrap.append(pick, menu);
+      return wrap;
+    }
+
+    function palettePicker(layer, readability = true) {
+      const wrap = document.createElement("div");
+      const colors = state.palette.colors;
+      const bg = readability ? background : null;
+      const swatchRow = (title, current, role, allowNone) => {
+        const head = document.createElement("div");
+        head.className = "palette-head";
+        head.innerHTML = `<b>${title}</b><span>${current ? current.toUpperCase() : "none"}</span>`;
+        const grid = document.createElement("div");
+        grid.className = "swatches";
+        colors.forEach((color) => {
+          const button = document.createElement("button");
+          button.className = "swatch" + (current && current.toUpperCase() === color.hex ? " on" : "");
+          button.style.background = color.hex;
+          let tip = `${color.hex} · ${color.label}`;
+          if (role === "fill" && bg) {
+            const ratio = contrast(color.hex, bg);
+            const mark = document.createElement("i");
+            mark.style.background = grade(ratio).color;
+            button.append(mark);
+            tip += ` · ${fmt(ratio)}:1 against the art`;
+          }
+          button.title = tip;
+          button.addEventListener("click", () => commit(layer.name, { [role]: color.hex }));
+          grid.append(button);
+        });
+        if (allowNone) {
+          const none = document.createElement("button");
+          none.className = "swatch none" + (!current ? " on" : "");
+          none.title = "No outline";
+          none.addEventListener("click", () => commit(layer.name, { stroke: "" }));
+          grid.append(none);
+        }
+        wrap.append(head, grid);
+      };
+      swatchRow("Letter color", layer.fill, "fill", false);
+      swatchRow("Outline color", layer.stroke || "", "stroke", true);
+      const source = document.createElement("p");
+      source.className = "note";
+      source.textContent = `${colors.length} colors, from ${state.palette.source}. White and black are always included.`;
+      wrap.append(source);
+      if (!readability) return wrap;
+      const box = document.createElement("div");
+      box.className = "readability";
+      if (!bg) {
+        box.innerHTML = `<div class="line"><span class="spinner"></span> Checking the art behind the letters…</div>`;
+      } else {
+        const fillRatio = contrast(layer.fill, bg);
+        let best = fillRatio;
+        let lines = `<div class="line"><span class="chip-color" style="background:${layer.fill}"></span>Letters vs art behind <span class="chip-color" style="background:${bg}"></span> <b>${fmt(fillRatio)}:1</b></div>`;
+        if (layer.stroke) {
+          const outline = contrast(layer.fill, layer.stroke);
+          best = Math.max(best, outline);
+          lines += `<div class="line"><span class="chip-color" style="background:${layer.stroke}"></span>Outline vs letters <b>${fmt(outline)}:1</b></div>`;
+        }
+        const verdict = grade(best);
+        box.innerHTML = `<div class="verdict"><i style="background:${verdict.color}"></i>${verdict.text}</div>${lines}`;
+      }
+      wrap.append(box);
+      return wrap;
+    }
+
+    async function loadBackground() {
+      const name = selected;
+      try {
+        const payload = await getJSON("/api/contrast?name=" + encodeURIComponent(name));
+        if (name !== selected) return;
+        background = payload.background;
+        renderInspector();
+      } catch (error) {
+        toast(error.message, "error");
+      }
+    }
+
+    function openLightbox(url, caption, turned) {
+      const box = $("#lightbox");
+      $("img", box).src = url;
+      $("img", box).style.transform = turned ? "rotate(180deg)" : "";
+      $("p", box).textContent = caption;
+      box.classList.add("on");
+    }
+    $("#lightbox").addEventListener("click", () => $("#lightbox").classList.remove("on"));
+    document.addEventListener("click", (event) => {
+      document.querySelectorAll(".font-field").forEach((field) => {
+        if (field.contains(event.target)) return;
+        field.querySelector(".font-menu").classList.remove("on");
+        field.querySelector(".font-pick").classList.remove("open");
+      });
+    });
+
+    function renderReferences() {
+      const concept = $("#concept");
+      concept.innerHTML = "";
+      if (state.concept) {
+        const card = document.createElement("div");
+        card.className = "ref";
+        card.innerHTML = `<img src="${state.concept.url}" alt="Concept"><div class="cap"><b>Chosen concept</b><span>${state.concept.file}</span></div>`;
+        card.addEventListener("click", () => openLightbox(state.concept.url, "Concept · inspiration, not a spec"));
+        concept.append(card);
+      } else {
+        concept.innerHTML = `<div class="empty-ref">No concept picture yet. Ask the shoe designer in chat to make concepts, or give it a picture and say it is the concept.</div>`;
+      }
+      const pictures = state.inspiration || [];
+      if (pictures.length) {
+        const label = document.createElement("p");
+        label.className = "inspo-label";
+        label.textContent = "Your inspiration";
+        const grid = document.createElement("div");
+        grid.className = "inspo";
+        pictures.forEach((picture) => {
+          const image = document.createElement("img");
+          image.src = picture.url;
+          image.alt = picture.file;
+          image.addEventListener("click", () => openLightbox(picture.url, "Inspiration · " + picture.file));
+          grid.append(image);
+        });
+        concept.append(label, grid);
+      }
+      const photos = $("#photos");
+      photos.innerHTML = "";
+      const info = state.photos;
+      $("#photo-iter").textContent = info ? info.iteration : "";
+      if (!info) {
+        photos.innerHTML = `<div class="empty-ref">No Printful mockup saved yet.<br>Photos appear here after a mockup run.</div>`;
+        return;
+      }
+      photoIndex = Math.min(photoIndex, info.photos.length - 1);
+      const stale = document.createElement("div");
+      stale.id = "photo-note";
+      stale.className = "photo-note";
+      stale.hidden = !state.photo_note;
+      stale.textContent = state.photo_note || "";
+      const tabs = document.createElement("div");
+      tabs.className = "tabs";
+      info.photos.forEach((photo, index) => {
+        const tab = document.createElement("button");
+        tab.textContent = photo.label;
+        tab.className = index === photoIndex ? "on" : "";
+        tab.addEventListener("click", () => { photoIndex = index; renderReferences(); });
+        tabs.append(tab);
+      });
+      const photo = info.photos[photoIndex];
+      // The front view can be turned 180 degrees: the wearer's view (looking down) or another person's view (facing the wearer).
+      const turned = String(photo.label).toLowerCase() === "front" && frontTurned;
+      if (String(photo.label).toLowerCase() === "front") {
+        const flip = document.createElement("button");
+        flip.textContent = "Flip 180°";
+        flip.className = "flip" + (frontTurned ? " on" : "");
+        flip.title = "Turn the front view upside down: see the shoes from the wearer's side, or from the side of someone facing the wearer.";
+        flip.addEventListener("click", () => { frontTurned = !frontTurned; try { localStorage.setItem("stepweave-front-turned", frontTurned ? "1" : "0"); } catch (e) {} renderReferences(); });
+        tabs.append(flip);
+      }
+      const when = new Date(info.modified * 1000).toLocaleString([], { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
+      const card = document.createElement("div");
+      card.className = "ref";
+      card.innerHTML = `<img src="${photo.url}" alt="${photo.label} mockup"${turned ? ' style="transform:rotate(180deg)"' : ""}><div class="cap"><b>${photo.label} · ${info.iteration}</b><span>${when}</span></div>`;
+      card.addEventListener("click", () => openLightbox(photo.url, `Printful mockup · ${photo.label} · ${info.iteration}${turned ? " · turned 180°" : ""}`, turned));
+      photos.append(stale, tabs, card);
+    }
+    function renderPhotoNote() {
+      const note = $("#photo-note");
+      if (!note) return;
+      note.hidden = !state.photo_note;
+      note.textContent = state.photo_note || "";
+    }
+
+    // ---------- modes ----------
+    function loadPrintView() {
+      const image = $("#print-img");
+      $("#print-loading").style.display = "grid";
+      image.style.opacity = "0.25";
+      const next = new Image();
+      next.onload = () => { image.src = next.src; image.style.opacity = "1"; $("#print-loading").style.display = "none"; };
+      next.onerror = () => { $("#print-loading").textContent = "The print preview could not be drawn."; };
+      next.src = api("/api/preview.png?t=" + Date.now());
+    }
+    function setMode(next) {
+      mode = next;
+      stage.classList.toggle("print-mode", mode === "print");
+      $("#mode-design").classList.toggle("on", mode === "design");
+      $("#mode-print").classList.toggle("on", mode === "print");
+      if (mode === "print") loadPrintView();
+      drawSelection();
+    }
+    $("#mode-design").addEventListener("click", () => setMode("design"));
+    $("#mode-print").addEventListener("click", () => setMode("print"));
+    $("#guides-toggle").addEventListener("click", () => { guides = !guides; applyGuides(); });
+    $("#ghost").addEventListener("input", applyGhost);
+    $("#undo").addEventListener("click", () => history(undo, redo));
+    $("#discard").addEventListener("click", async () => {
+      if (!state || !state.changed.length) return;
+      const before = JSON.stringify(scene);
+      try {
+        await applyResult(await postJSON("/api/draft", { scene: state.original }));
+        undo.push(before);
+        redo.length = 0;
+        updateHistory();
+        toast(`Back to ${state.based_on}. Undo brings your changes back.`, "ok");
+      } catch (error) {
+        toast(error.message, "error");
+      }
+    });
+    $("#redo").addEventListener("click", () => history(redo, undo));
+    $("#help-btn").addEventListener("click", () => $("#shortcuts").classList.toggle("on"));
+    $("#help-close").addEventListener("click", () => $("#shortcuts").classList.remove("on"));
+
+    $("#save").addEventListener("click", async () => {
+      const button = $("#save");
+      button.disabled = true;
+      $("#save-text").textContent = "Saving…";
+      try {
+        const payload = await postJSON("/api/export", {});
+        toast(`Saved ${payload.iteration}. Print file: ${payload.print}`, "ok");
+        undo.length = 0;
+        redo.length = 0;
+        updateHistory();
+        await load();
+      } catch (error) {
+        toast(error.message, "error");
+      } finally {
+        button.disabled = false;
+        $("#save-text").textContent = "Save iteration";
+      }
+    });
+
+    // ---------- AI runs ----------
+    const MODEL_KEY = "stepweave-board-model";
+    const OPEN = new Set(["running", "prompt", "review", "confirm"]);
+    let agent = null;
+    let run = { status: "idle" };
+    let runFetched = 0;
+    let mockup = { status: "idle" };
+    let mockupFetched = 0;
+    let mockupTimer = 0;
+    let pollTimer = null;
+    let seenMade = null;
+    let choices = {};
+    const clock = (seconds) => {
+      const s = Math.max(0, Math.floor(seconds));
+      return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+    };
+    const elapsed = () => (run.elapsed_s || 0) + (run.status === "running" ? (performance.now() - runFetched) / 1000 : 0);
+    const aiReady = () => !!(agent && agent.ready);
+
+    async function runRequest(url, body) {
+      const response = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body || {}) });
+      const payload = await response.json();
+      if (!response.ok) throw new Error(payload.error || "The board could not start that.");
+      return payload;
+    }
+
+    async function loadAgent(refresh = false) {
+      const select = $("#model");
+      select.disabled = true;
+      try {
+        agent = await getJSON("/api/agent" + (refresh ? "?refresh=1" : ""));
+      } catch (error) {
+        agent = { ready: false, models: [], why: error.message };
+      }
+      select.innerHTML = "";
+      if (!agent.ready) {
+        select.innerHTML = "<option>Not signed in</option>";
+      } else {
+        agent.models.forEach((model) => {
+          const option = document.createElement("option");
+          option.value = model.id;
+          option.textContent = model.label;
+          select.append(option);
+        });
+        const saved = localStorage.getItem(MODEL_KEY);
+        select.value = agent.models.some((model) => model.id === saved) ? saved : agent.default;
+        select.disabled = false;
+      }
+      renderAI();
+    }
+    $("#model").addEventListener("change", () => localStorage.setItem(MODEL_KEY, $("#model").value));
+    $("#model-refresh").addEventListener("click", () => loadAgent(true));
+
+    function moveText(item) {
+      const parts = [];
+      if (item.dx_mm) parts.push(`${fmt(Math.abs(item.dx_mm))} mm ${item.dx_mm > 0 ? "right" : "left"}`);
+      if (item.dy_mm) parts.push(`${fmt(Math.abs(item.dy_mm))} mm ${item.dy_mm > 0 ? "down" : "up"}`);
+      if (item.scale_by) parts.push(`${item.scale_by > 1 ? "grow" : "shrink"} to ${fmt(item.scale_by * 100, 0)}%`);
+      if (item.turn_deg) parts.push(`turn ${fmt(Math.abs(item.turn_deg), 0)}° ${item.turn_deg > 0 ? "counterclockwise" : "clockwise"}`);
+      if (item.redraw) parts.push(`redraw: ${esc(item.redraw)}`);
+      return parts.join(", ") || "no change";
+    }
+    function checksHTML(found) {
+      return `<div class="checks">${found.checks.map((check) => `
+        <div><span style="color:${check.pass ? "var(--ok)" : "var(--bad)"}">${check.pass ? "✓" : "✗"}</span>
+        <span><b>${esc(check.id)}</b> ${esc(check.note)}</span></div>`).join("")}</div>`;
+    }
+    function scoreHTML(found) {
+      return `<span class="score">${fmt(found.score)}<small> / 10</small></span>`;
+    }
+
+    function renderAI() {
+      const running = run.status === "running";
+      // A prompt waiting for a yes holds the design as a run does.
+      const held = running || run.status === "prompt";
+      document.body.classList.toggle("ai-running", held);
+      const blocked = !aiReady() || OPEN.has(run.status);
+      $("#run-one").disabled = blocked || mockup.status === "running";
+      $("#run-all").disabled = blocked || mockup.status === "running";
+      $("#ask-go").disabled = blocked || mockup.status === "running";
+      document.querySelectorAll(".redraw .btn").forEach((button) => { button.disabled = blocked || mockup.status === "running"; });
+      $("#save").disabled = held || mockup.status === "running";
+      if ($("#send-printful")) $("#send-printful").disabled = held || mockup.status === "running";
+      updateHistory();
+
+      const banner = $("#ai-banner");
+      banner.classList.toggle("on", running);
+      if (running) {
+        $("#ai-label").textContent = run.label;
+        const round = run.max_rounds > 1 ? `Round ${run.round || 1} of ${run.max_rounds} · ` : "";
+        $("#ai-step").textContent = round + (run.step || "Working…");
+        $("#ai-time").textContent = clock(elapsed());
+      }
+
+      if ($("#tool-note") && state) $("#tool-note").textContent = state.image_tool === "gemini"
+        ? "New pictures are drawn by Google Gemini with your own key. You see each prompt and press Send before anything goes to Google."
+        : "New pictures are drawn by the Cursor agent's own image tool.";
+      const panel = $("#ai-panel");
+      if (!aiReady() && !OPEN.has(run.status)) {
+        panel.innerHTML = `<div class="ai-card bad"><div class="head">The Cursor CLI can't run yet</div>
+          <div class="sub">${esc(agent ? agent.why : "Checking…")} In a terminal, run <kbd>cursor-agent login</kbd>, then click the refresh button by the model menu.</div></div>`;
+        offerFinish(panel);
+        return;
+      }
+      if (run.status === "idle") {
+        const stop = state && state.stop_confirmed;
+        panel.innerHTML = stop
+          ? `<div class="ai-card good"><div class="head">Right shoe finished</div><div class="sub">Stop confirmed at ${esc(stop.iteration)} (score ${esc(stop.score)}) on ${esc(stop.confirmed)}.${stop.exception ? "<br>" + esc(stop.exception) : ""}</div></div>`
+          : `<p class="note">Unsaved board edits are saved as an iteration first, so the AI judges what you see. Pick a picture layer to redraw it.</p>`;
+        offerFinish(panel);
+        return;
+      }
+      if (run.status === "prompt" && run.pending) {
+        // Do not redraw the card while the person is reading or editing the prompt.
+        const key = run.id + "|" + run.pending.layer + "|" + run.pending.prompt;
+        if (panel.dataset.prompt === key && $("#prompt-text")) return;
+        panel.dataset.prompt = key;
+        const refs = run.pending.refs.map((file) => `<img src="${boardBase}/api/photo?path=${encodeURIComponent(file)}" alt="${esc(file)}" title="${esc(file)}">`).join("");
+        panel.innerHTML = `<div class="ai-card ask-send"><div class="head">Send this to Google Gemini?</div>
+          <div class="sub">To redraw <b style="color:var(--text)">${esc(run.pending.layer)}</b>, this prompt and these ${run.pending.refs.length} reference picture${run.pending.refs.length === 1 ? "" : "s"} go to Google. Nothing is sent until you press Send. You can edit the prompt first.</div>
+          <div class="refs">${refs}</div>
+          <textarea id="prompt-text" class="text-input" rows="9" maxlength="4000"></textarea>
+          <div class="actions"><button class="btn primary" id="prompt-send">Send to Gemini</button><button class="btn" id="prompt-cancel">Cancel</button></div></div>`;
+        $("#prompt-text").value = run.pending.prompt;
+        panel.querySelectorAll(".refs img").forEach((image) => image.addEventListener("click", () => openLightbox(image.src, "Reference · " + image.alt)));
+        $("#prompt-send").addEventListener("click", () => answerPrompt(true));
+        $("#prompt-cancel").addEventListener("click", () => answerPrompt(false));
+        return;
+      }
+      delete panel.dataset.prompt;
+      const what = run.mode === "ask" ? `You asked: “${esc(run.asked)}”` : run.mode === "redraw" ? `Redrawing ${esc(run.layer)}` : run.mode === "complete" ? `Run to completion · ${esc(run.iteration)}` : `One iteration · ${esc(run.iteration)}`;
+      if (running) {
+        panel.innerHTML = `<div class="ai-card"><div class="head"><span class="pulse"></span>${esc(run.label)}</div>
+          <div class="sub">${what}${run.max_rounds > 1 ? ` · round ${run.round || 1} of ${run.max_rounds}` : ""}<br>
+          <b style="color:var(--text)">${esc(run.step || "Working…")}</b><br><i>${esc(run.activity || "")}</i></div></div>`;
+        return;
+      }
+      const found = run.critique;
+      if (run.status === "review" && found) {
+        const card = document.createElement("div");
+        card.className = "ai-card";
+        card.innerHTML = `<div class="head">${esc(run.iteration)} critique ${scoreHTML(found)}</div>
+          <div class="sub">${esc(found.summary || run.message)}</div>${checksHTML(found)}
+          <div class="sub">Proposed moves. Unticked moves are not applied.</div>`;
+        found.proposals.forEach((item) => {
+          if (!(item.id in choices)) choices[item.id] = true;
+          const row = document.createElement("label");
+          row.className = "proposal" + (choices[item.id] ? "" : " off");
+          row.innerHTML = `<input type="checkbox" ${choices[item.id] ? "checked" : ""}><div><b>${esc(item.layer)} · ${moveText(item)}</b><span>${esc(item.note)}</span></div>`;
+          $("input", row).addEventListener("change", (event) => { choices[item.id] = event.target.checked; renderAI(); });
+          row.addEventListener("mouseenter", () => { if (layerOf(item.layer)) { selected = item.layer; drawSelection(); renderLayerList(); } });
+          card.append(row);
+        });
+        const actions = document.createElement("div");
+        actions.className = "actions";
+        actions.style.marginTop = "10px";
+        const accepted = found.proposals.filter((item) => choices[item.id]).length;
+        actions.innerHTML = `<button class="btn primary">Apply ${accepted} of ${found.proposals.length}</button><button class="btn">Discard</button>`;
+        const [apply, discard] = actions.querySelectorAll("button");
+        apply.addEventListener("click", () => decide());
+        discard.addEventListener("click", () => closeRun());
+        card.append(actions);
+        panel.replaceChildren(card);
+        offerFinish(panel, {
+          iteration: run.iteration,
+          score: found.score,
+          failed: found.checks.filter((check) => !check.pass),
+          photos: !!(state && state.photos && state.photos.iteration === run.iteration),
+        });
+        return;
+      }
+      if (run.status === "confirm" && found) {
+        panel.innerHTML = `<div class="ai-card good"><div class="head">Stop rule met · ${esc(run.iteration)} ${scoreHTML(found)}</div>
+          <div class="sub">${esc(found.summary || run.message)}</div>${checksHTML(found)}
+          <div class="actions"><button class="btn primary" id="confirm-stop">Confirm stop</button><button class="btn" id="keep-going">Keep designing</button></div></div>`;
+        $("#confirm-stop").addEventListener("click", () => confirmStop(true));
+        $("#keep-going").addEventListener("click", () => confirmStop(false));
+        return;
+      }
+      const good = run.status === "done";
+      const made = (run.made || []).length ? `<br>New: ${run.made.map(esc).join(", ")}` : "";
+      const asked = run.mode === "ask" ? `<i>${what}</i><br>` : "";
+      panel.innerHTML = `<div class="ai-card ${good ? "good" : "bad"}"><div class="head">${good ? "Finished" : run.status === "stopped" ? "Stopped" : "The run failed"} · ${clock(run.elapsed_s)}</div>
+        <div class="sub">${asked}${esc(run.message)}${made}</div>${found && good ? checksHTML(found) : ""}</div>`;
+      offerFinish(panel);
+    }
+
+    // "Finish anyway": the person approves a shoe whose critique has failed checks. Nothing is marked as passed.
+    let finishOpen = false;
+    function offerFinish(panel, offer) {
+      offer = offer || (state && state.finish_anyway);
+      if (!offer || !state || state.shoe !== "R") return;
+      const stop = state.stop_confirmed;
+      if (stop && stop.iteration === offer.iteration) return;
+      const card = document.createElement("div");
+      card.className = "ai-card ask-send";
+      const failed = offer.failed.map((check) => `<li><b>${esc(check.id)}</b> ${esc(check.note || "")}</li>`).join("");
+      const low = offer.score < 8 ? `<li><b>score</b> ${fmt(offer.score)} out of 10, below 8</li>` : "";
+      const blocker = state.changed.length
+        ? "Save your edits as an iteration and get a new Printful photo first."
+        : !offer.photos ? `There is no Printful photo of ${esc(offer.iteration)} yet. Press Send to Printful first, and look at the photos.` : "";
+      if (!finishOpen) {
+        card.innerHTML = `<div class="head">Happy with ${esc(offer.iteration)} as it is?</div>
+          <div class="sub">It does not pass every check, so the left shoe stays locked. If you have seen the Printful photos and like the shoe, you can finish anyway.</div>
+          <div class="actions" style="margin-top:10px"><button class="btn" id="finish-open">Finish anyway…</button></div>`;
+        panel.append(card);
+        $("#finish-open").addEventListener("click", () => { finishOpen = true; renderAI(); });
+        return;
+      }
+      card.innerHTML = `<div class="head">Finish ${esc(offer.iteration)} anyway</div>
+        <div class="sub">These stay marked as not passed, and your approval is written down beside them:</div>
+        <ul class="failed">${failed}${low}</ul>
+        <div class="sub">${blocker || "In your own words, why are you happy with it?"}</div>
+        <textarea id="finish-reason" class="text-input" rows="3" maxlength="600" placeholder="For example: I saw the photo and I like the globe under the laces" ${blocker ? "disabled" : ""}></textarea>
+        <div class="actions"><button class="btn primary" id="finish-go" ${blocker ? "disabled" : ""}>Finish and unlock the left shoe</button><button class="btn" id="finish-cancel">Cancel</button></div>`;
+      panel.append(card);
+      $("#finish-go").addEventListener("click", () => finishAnyway());
+      $("#finish-cancel").addEventListener("click", () => { finishOpen = false; renderAI(); });
+    }
+    async function finishAnyway() {
+      const reason = $("#finish-reason").value.trim();
+      if (!reason) { toast("Say in a few words why you are happy with it.", "error"); return; }
+      try {
+        run = await runRequest("/api/run/accept", { reason });
+        finishOpen = false;
+        toast("Finished with your approval. The left shoe is unlocked.", "ok");
+        await load();
+      } catch (error) {
+        toast(error.message, "error");
+      }
+      renderAI();
+    }
+    async function answerPrompt(send) {
+      try {
+        run = await runRequest("/api/run/prompt", { send, prompt: $("#prompt-text") ? $("#prompt-text").value : "" });
+        runFetched = performance.now();
+      } catch (error) {
+        toast(error.message, "error");
+        return;
+      }
+      renderAI();
+      pollRun();
+    }
+    setInterval(() => { if (run.status === "running") $("#ai-time").textContent = clock(elapsed()); }, 500);
+
+    async function pollRun() {
+      clearTimeout(pollTimer);
+      const before = run.status;
+      try {
+        run = await getJSON("/api/run");
+        runFetched = performance.now();
+      } catch (error) {
+        pollTimer = setTimeout(pollRun, 2000);
+        return;
+      }
+      const made = JSON.stringify([run.id, run.made, run.redrawn]);
+      const finished = before === "running" && run.status !== "running";
+      if (seenMade !== null && made !== seenMade) await load();
+      else if (finished && run.mode === "redraw") await load();
+      else if (finished && run.mode === "ask" && (run.applied || []).length) {
+        // The AI's edits are one step back with Undo.
+        if (run.shoe === state.shoe && run.part === state.part) pushUndo();
+        await load();
+        $("#ask-text").value = "";
+      }
+      seenMade = made;
+      if (finished) toast(run.message || "The AI run finished.", run.status === "failed" ? "error" : "ok");
+      renderAI();
+      if (run.status === "running") pollTimer = setTimeout(pollRun, 1000);
+      // A waiting prompt can time out on the server, so keep looking, slowly.
+      else if (run.status === "prompt") pollTimer = setTimeout(pollRun, 5000);
+    }
+
+    async function startRun(mode) {
+      try {
+        run = await runRequest("/api/run", { mode, model: $("#model").value });
+        runFetched = performance.now();
+        choices = {};
+        if (run.saved) { toast(run.saved, "ok"); undo.length = 0; redo.length = 0; await load(); }
+        seenMade = JSON.stringify([run.id, run.made, run.redrawn]);
+      } catch (error) {
+        toast(error.message, "error");
+      }
+      renderAI();
+      pollRun();
+    }
+    async function askAI() {
+      const text = $("#ask-text").value.trim();
+      if (!text) { toast("Type what you would like changed first.", "error"); return; }
+      try {
+        run = await runRequest("/api/run/ask", { text, model: $("#model").value });
+        runFetched = performance.now();
+        seenMade = JSON.stringify([run.id, run.made, run.redrawn]);
+      } catch (error) {
+        toast(error.message, "error");
+      }
+      renderAI();
+      pollRun();
+    }
+    $("#ask-go").addEventListener("click", askAI);
+    $("#ask-text").addEventListener("keydown", (event) => {
+      if (event.key === "Enter" && (event.ctrlKey || event.metaKey) && !$("#ask-go").disabled) { event.preventDefault(); askAI(); }
+    });
+    async function redrawLayer(name, idea) {
+      try {
+        run = await runRequest("/api/run/redraw", { name, idea, model: $("#model").value });
+        runFetched = performance.now();
+        seenMade = JSON.stringify([run.id, run.made, run.redrawn]);
+      } catch (error) {
+        toast(error.message, "error");
+      }
+      renderAI();
+      pollRun();
+    }
+    async function decide() {
+      try {
+        run = await runRequest("/api/run/apply", { decisions: choices });
+        if (run.status === "running") {
+          renderAI();
+          pollRun();
+          return;
+        }
+        toast(run.message, "ok");
+        undo.length = 0;
+        redo.length = 0;
+        seenMade = JSON.stringify([run.id, run.made, run.redrawn]);
+        await load();
+      } catch (error) {
+        toast(error.message, "error");
+      }
+      renderAI();
+    }
+    async function confirmStop(stop) {
+      try {
+        run = await runRequest("/api/run/confirm", { stop });
+        toast(run.message, "ok");
+        await load();
+      } catch (error) {
+        toast(error.message, "error");
+      }
+      renderAI();
+    }
+    async function closeRun() {
+      try {
+        run = await runRequest("/api/run/stop", {});
+      } catch (error) {
+        toast(error.message, "error");
+      }
+      renderAI();
+    }
+    $("#run-one").addEventListener("click", () => startRun("iteration"));
+    $("#run-all").addEventListener("click", () => startRun("complete"));
+    $("#ai-stop").addEventListener("click", () => closeRun().then(pollRun));
+
+    function mockupClock() {
+      return clock(mockup.elapsed_s || (mockup.started ? (Date.now() / 1000 - mockup.started) : (performance.now() - mockupFetched) / 1000));
+    }
+    function renderMockup() {
+      const running = mockup.status === "running";
+      document.body.classList.toggle("mockup-running", running);
+      $("#send-printful").disabled = running || run.status === "running";
+      $("#mockup-banner").classList.toggle("on", running);
+      if (running) {
+        $("#mockup-step").textContent = mockup.step || "Working…";
+        $("#mockup-time").textContent = mockupClock();
+      }
+      const line = $("#mockup-status");
+      if (running) line.textContent = (mockup.step || "Sending…") + " · " + mockupClock();
+      else if (mockup.status === "failed") line.textContent = mockup.message || "The mockup failed.";
+      else if (mockup.status === "done") line.textContent = mockup.message || "Photos saved. No order was placed.";
+      else line.textContent = "Hosts the print square, then asks Printful for photos. Does not place an order.";
+      $("#run-one").disabled = $("#run-one").disabled || running;
+      $("#run-all").disabled = $("#run-all").disabled || running;
+    }
+    setInterval(() => {
+      if (mockup.status === "running") {
+        $("#mockup-time").textContent = mockupClock();
+        $("#mockup-status").textContent = (mockup.step || "Sending…") + " · " + mockupClock();
+      }
+    }, 500);
+    async function pollMockup() {
+      clearTimeout(mockupTimer);
+      const before = mockup.status;
+      try {
+        mockup = await getJSON("/api/mockup");
+        mockupFetched = performance.now();
+      } catch (error) {
+        mockupTimer = setTimeout(pollMockup, 2000);
+        return;
+      }
+      renderMockup();
+      if (before === "running" && mockup.status !== "running") {
+        toast(mockup.message || "Printful finished.", mockup.status === "failed" ? "error" : "ok");
+        await load();
+        renderMockup();
+      }
+      if (mockup.status === "running") mockupTimer = setTimeout(pollMockup, 1000);
+    }
+    async function sendPrintful() {
+      try {
+        mockup = await runRequest("/api/mockup", {});
+        mockupFetched = performance.now();
+        if (mockup.saved) { toast(mockup.saved, "ok"); undo.length = 0; redo.length = 0; await load(); }
+      } catch (error) {
+        toast(error.message, "error");
+      }
+      renderMockup();
+      pollMockup();
+    }
+    $("#send-printful").addEventListener("click", sendPrintful);
+
+    function redrawBox(layer) {
+      const box = document.createElement("div");
+      box.className = "redraw";
+      box.innerHTML = `<label>New variation</label>
+        <input class="text-input" maxlength="300" placeholder="Optional direction, e.g. taller, more lava">
+        <button class="btn ai-go">Redraw with AI</button>
+        <p class="note">The AI checks the content rule first, then saves a new picture file next to the old one. Reset puts the original back.</p>`;
+      const button = $(".btn", box);
+      button.disabled = !aiReady() || OPEN.has(run.status);
+      button.addEventListener("click", () => redrawLayer(layer.name, $("input", box).value));
+      return box;
+    }
+
+    // ---------- boot ----------
+    // Finalize: copy the finished print files into 04-final. The box says what it does before anything is written.
+    function finalHTML() {
+      const final = state.final || {};
+      const files = (final.files || []).map((name) => `<li>${esc(name)}</li>`).join("");
+      let html = `<p><b>Finalize</b> copies the finished print files into <b>${esc(final.folder)}</b> under names ending in FINAL. Those are the files to upload to Printful when you order.</p>
+        <p>It does not change the design, send anything to Printful, or place an order. Your iterations stay as they are.</p>
+        <ul>${files}</ul>`;
+      if (final.written && !final.stale) {
+        html += `<p class="ok-line">The final files were written on ${esc(final.written.when)} from ${esc(final.written.from)}. They match the design.</p>`;
+      } else if (final.written) {
+        html += `<p class="warn-line">The final files were written on ${esc(final.written.when)} from ${esc(final.written.from)}. The design was saved again after that, so they no longer match it.</p>`;
+      }
+      if (!final.ready) html += `<p class="warn-line">${esc(final.why)}</p>`;
+      else if (state.changed.length) html += `<p class="warn-line">You have changes on the board that were not sent. Finalizing saves them first; Send to Printful to see them.</p>`;
+      else if (!final.written || final.stale) {
+        html += `<p>The right shoe comes from <b>${esc(final.iteration)}</b>. The left shoe is its mirror with the words drawn upright, and keeps anything you changed on the Left shoe tab. Look at the Left shoe tab before you finalize.</p>`;
+      }
+      return html;
+    }
+    function openFinal() {
+      if (!state) return;
+      const final = state.final || {};
+      $("#final-body").innerHTML = finalHTML();
+      const can = final.ready && !state.changed.length && (!final.written || final.stale);
+      $("#final-actions").innerHTML = can
+        ? `<button class="btn primary" id="final-go">${final.written ? "Write them again" : "Write final files"}</button><button class="btn" id="final-cancel">Cancel</button>`
+        : `<button class="btn primary" id="final-cancel">Close</button>`;
+      $("#final-cancel").addEventListener("click", () => $("#final-dialog").close());
+      if (can) $("#final-go").addEventListener("click", () => doFinalize(!!final.written));
+      if (!$("#final-dialog").open) $("#final-dialog").showModal();
+    }
+    async function doFinalize(replace) {
+      try {
+        state = await postJSON("/api/finalize", { replace });
+        renderHeader();
+        openFinal();
+        toast("Final files written.", "ok");
+      } catch (error) {
+        toast(error.message, "error");
+      }
+    }
+    $("#finalize").addEventListener("click", openFinal);
+
+    // Score it yourself: the person answers the seven checks from the Printful photos. No AI is used.
+    let scoreOpen = false;
+    function renderScore() {
+      const panel = $("#score-panel");
+      const card = state && state.score_card;
+      if (!card) { panel.innerHTML = ""; panel.dataset.key = ""; return; }
+      const stop = state.stop_confirmed;
+      const finished = !!(stop && stop.iteration === card.iteration);
+      const final = state.final || {};
+      const key = JSON.stringify([card.iteration, card.saved, card.photos, scoreOpen, finished, state.changed.length, final.written, final.stale]);
+      if (panel.dataset.key === key) return;
+      panel.dataset.key = key;
+      if (finished) {
+        const done = final.written && !final.stale;
+        panel.innerHTML = `<div class="ai-card good"><div class="head">${done ? "Final files written" : "Next: check the left shoe, then finalize"}</div>
+          <div class="sub">${done
+            ? `They are in ${esc(final.folder)}.`
+            : "The right shoe is finished. Open the <b>Left shoe</b> tab and look it over, send the pair to Printful if you want a photo, then press <b>Finalize</b> at the top."}</div></div>`;
+        return;
+      }
+      const saved = card.saved;
+      const blocker = state.changed.length
+        ? "Save your changes as an iteration and get a new Printful photo first."
+        : !card.photos ? `There is no Printful photo of ${esc(card.iteration)} yet. Press Send to Printful and look at the photos first.` : "";
+      if (!scoreOpen) {
+        if (saved && saved.met) {
+          panel.innerHTML = `<div class="ai-card good"><div class="head">Stop rule met · ${esc(card.iteration)} ${scoreHTML(saved)}</div>
+            <div class="sub">Every check passes and the score is 8 or more. Confirm to finish the right shoe and unlock the left shoe.</div>${checksHTML(saved)}
+            <div class="sub">${blocker}</div>
+            <div class="actions"><button class="btn primary" id="score-confirm" ${blocker ? "disabled" : ""}>Confirm: finish the right shoe</button><button class="btn" id="score-open">Score it again</button></div></div>`;
+          $("#score-confirm").addEventListener("click", () => confirmScore());
+        } else {
+          panel.innerHTML = `<div class="ai-card"><div class="head">Score it yourself</div>
+            <div class="sub">${saved ? `${esc(card.iteration)} is scored ${fmt(saved.score)} out of 10. ` : ""}Look at the Printful photos and answer seven questions. No AI is used, so it costs no tokens.</div>
+            <div class="actions" style="margin-top:10px"><button class="btn" id="score-open">${saved ? "Score it again…" : `Score ${esc(card.iteration)} yourself…`}</button></div></div>`;
+        }
+        $("#score-open").addEventListener("click", () => { scoreOpen = true; renderScore(); });
+        return;
+      }
+      const before = {};
+      ((saved && saved.checks) || []).forEach((check) => { before[check.id] = check; });
+      const rows = card.questions.map((q) => `<label class="q"><input type="checkbox" data-check="${esc(q.id)}" ${before[q.id] && before[q.id].pass ? "checked" : ""}>
+        <div><b>${esc(q.title)}</b> <span>${esc(q.ask)}</span></div>
+        <input type="text" class="text-input" data-note="${esc(q.id)}" maxlength="300" placeholder="What you see (optional)" value="${esc(before[q.id] ? before[q.id].note : "")}"></label>`).join("");
+      panel.innerHTML = `<div class="ai-card"><div class="head">Score ${esc(card.iteration)} from its photos</div>
+        <div class="sub">${blocker || "Tick each one that is true on the Printful photos. Leave it unticked when it is not."}</div>
+        ${rows}
+        <div class="score-row"><label for="score-value">Score, 1 to 10: how close is the shoe to your concept?</label><input type="number" class="text-input" id="score-value" min="1" max="10" step="1" value="${saved ? esc(saved.score) : ""}"></div>
+        <div class="actions"><button class="btn primary" id="score-save" ${blocker ? "disabled" : ""}>Save score</button><button class="btn" id="score-cancel">Cancel</button></div></div>`;
+      $("#score-save").addEventListener("click", () => saveScore());
+      $("#score-cancel").addEventListener("click", () => { scoreOpen = false; renderScore(); });
+    }
+    async function saveScore() {
+      const value = Number($("#score-value").value);
+      if (!value || value < 1 || value > 10) { toast("Give a score from 1 to 10.", "error"); return; }
+      const checks = {};
+      document.querySelectorAll("#score-panel [data-check]").forEach((box) => {
+        const note = document.querySelector(`#score-panel [data-note="${box.dataset.check}"]`);
+        checks[box.dataset.check] = { pass: box.checked, note: note ? note.value : "" };
+      });
+      try {
+        state = await postJSON("/api/score", { score: value, checks });
+        scoreOpen = false;
+        renderHeader();
+        renderAI();
+        toast(state.score_card.saved.met ? "Score saved. Every check passes: confirm to finish the right shoe." : "Score saved.", "ok");
+      } catch (error) {
+        toast(error.message, "error");
+      }
+    }
+    async function confirmScore() {
+      try {
+        state = await postJSON("/api/stop", {});
+        renderHeader();
+        renderAI();
+        toast("The right shoe is finished. The left shoe is unlocked.", "ok");
+      } catch (error) {
+        toast(error.message, "error");
+      }
+    }
+
+    async function load() {
+      busy(true, "Loading the design…");
+      try {
+        state = await getJSON("/api/state");
+        const previous = scene;
+        scene = state.scene;
+        if (selected && !layerOf(selected)) selected = null;
+        renderHeader();
+        fitStage();
+        drawOverlays();
+        renderReferences();
+        renderLayerList();
+        renderInspector();
+        await refreshTiles(previous && previous.layers.length === scene.layers.length ? previous : null);
+        stackLayers();
+        showZone();
+        if (mode === "print") loadPrintView();
+      } catch (error) {
+        toast(error.message, "error");
+      } finally {
+        busy(false);
+      }
+    }
+    load().then(() => { loadAgent(); pollRun(); pollMockup(); });
+  })();
+  </script>
+</body>
+</html>

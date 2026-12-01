@@ -1,0 +1,236 @@
+{
+  "slug": "tile-slip-on-test",
+  "product_id": 574,
+  "cut": "mens",
+  "print_files_shared_across_sizes": true,
+  "shoes": {
+    "R": {
+      "template_px": 3000,
+      "toe_panel": {
+        "name": "toe panel",
+        "guide_label": "FRONT",
+        "box_template": [
+          603,
+          97,
+          2398,
+          1877
+        ],
+        "box_print": [
+          467,
+          75,
+          1858,
+          1455
+        ]
+      },
+      "back_panel": {
+        "name": "back panel",
+        "guide_label": "BACK",
+        "box_template": [
+          49,
+          1930,
+          2952,
+          2910
+        ],
+        "box_print": [
+          38,
+          1496,
+          2288,
+          2255
+        ]
+      },
+      "seams": {
+        "outside": {
+          "name": "outside seam",
+          "labeled_on_guide": false,
+          "tested": true,
+          "end": "back-right-end",
+          "half": "larger-x"
+        },
+        "inside": {
+          "name": "inside seam",
+          "labeled_on_guide": false,
+          "tested": true,
+          "end": "back-left-end",
+          "half": "smaller-x"
+        },
+        "ends": [
+          {
+            "id": "back-left-end",
+            "name": "back-panel left end",
+            "box_template": [
+              49,
+              2043,
+              61,
+              2176
+            ],
+            "box_print": [
+              38,
+              1583,
+              47,
+              1686
+            ]
+          },
+          {
+            "id": "back-right-end",
+            "name": "back-panel right end",
+            "box_template": [
+              2939,
+              2042,
+              2951,
+              2178
+            ],
+            "box_print": [
+              2278,
+              1583,
+              2287,
+              1688
+            ]
+          }
+        ]
+      },
+      "sole_edge": {
+        "name": "sole edge",
+        "heel_notch_template": [
+          1500,
+          2909
+        ],
+        "heel_notch_print": [
+          1162,
+          2254
+        ],
+        "note": "The long edge of the back panel farthest from the toe panel, through the heel notch."
+      },
+      "halves": [
+        {
+          "id": "smaller-x",
+          "name": "back half, smaller x",
+          "from": "back-left-end",
+          "to": "heel notch",
+          "outside_or_inside": "inside"
+        },
+        {
+          "id": "larger-x",
+          "name": "back half, larger x",
+          "from": "back-right-end",
+          "to": "heel notch",
+          "outside_or_inside": "outside"
+        }
+      ],
+      "source_file": "shoe-right-template.png",
+      "template_id": 558003,
+      "marked_file": "tile-slip-on-test_template-marked-R.png"
+    },
+    "L": {
+      "template_px": 3000,
+      "toe_panel": {
+        "name": "toe panel",
+        "guide_label": "FRONT",
+        "box_template": [
+          603,
+          97,
+          2398,
+          1877
+        ],
+        "box_print": [
+          467,
+          75,
+          1858,
+          1455
+        ]
+      },
+      "back_panel": {
+        "name": "back panel",
+        "guide_label": "BACK",
+        "box_template": [
+          49,
+          1930,
+          2952,
+          2909
+        ],
+        "box_print": [
+          38,
+          1496,
+          2288,
+          2254
+        ]
+      },
+      "seams": {
+        "outside": {
+          "name": "outside seam",
+          "labeled_on_guide": false,
+          "note": "The guide does not label the outside seam."
+        },
+        "inside": {
+          "name": "inside seam",
+          "labeled_on_guide": false,
+          "note": "The guide does not label the inside seam."
+        },
+        "ends": [
+          {
+            "id": "back-left-end",
+            "name": "back-panel left end",
+            "box_template": [
+              49,
+              2042,
+              61,
+              2177
+            ],
+            "box_print": [
+              38,
+              1583,
+              47,
+              1687
+            ]
+          },
+          {
+            "id": "back-right-end",
+            "name": "back-panel right end",
+            "box_template": [
+              2939,
+              2043,
+              2951,
+              2177
+            ],
+            "box_print": [
+              2278,
+              1583,
+              2287,
+              1687
+            ]
+          }
+        ]
+      },
+      "sole_edge": {
+        "name": "sole edge",
+        "heel_notch_template": [
+          1500,
+          2908
+        ],
+        "heel_notch_print": [
+          1162,
+          2254
+        ],
+        "note": "The long edge of the back panel farthest from the toe panel, through the heel notch."
+      },
+      "halves": [
+        {
+          "id": "smaller-x",
+          "name": "back half, smaller x",
+          "from": "back-left-end",
+          "to": "heel notch",
+          "outside_or_inside": "not labeled on the guide"
+        },
+        {
+          "id": "larger-x",
+          "name": "back half, larger x",
+          "from": "back-right-end",
+          "to": "heel notch",
+          "outside_or_inside": "not labeled on the guide"
+        }
+      ],
+      "source_file": "shoe-left-template.png",
+      "template_id": 557948,
+      "marked_file": "tile-slip-on-test_template-marked-L.png"
+    }
+  }
+}

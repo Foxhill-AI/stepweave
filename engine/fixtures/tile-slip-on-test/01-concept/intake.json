@@ -1,0 +1,74 @@
+{
+  "shoe": {
+    "style": "slip-on",
+    "cut": "mens",
+    "product_id": 574,
+    "said": "Test shoe with no customer: the designer's choice. Reid, 2026-11-23: 'proceed with testing. Please run to completion and report.'"
+  },
+  "inspiration": [
+    {
+      "file": "designs/tile-slip-on-test/01-concept/inspiration/tile-slip-on-test_inspiration-01.png",
+      "from": "tile-emerald-garden-violet.png",
+      "pixels": [
+        2048,
+        2048
+      ],
+      "note": "The customer's own tile file, brought to be repeated over the whole shoe (test: a copy of an approved Zelij Step tile, treated as a customer's file).",
+      "added": "2026-11-23"
+    }
+  ],
+  "concepts": [],
+  "logos": [],
+  "answers": {
+    "name": {
+      "value": "Tile Slip-on (test)",
+      "said": "Test shoe with no customer: the designer's choice. Reid, 2026-11-23: 'proceed with testing. Please run to completion and report.'",
+      "left_to_designer": true,
+      "added": "2026-11-23"
+    },
+    "sole": {
+      "value": "White",
+      "said": "Test shoe with no customer: the designer's choice. Reid, 2026-11-23: 'proceed with testing. Please run to completion and report.'",
+      "left_to_designer": true,
+      "added": "2026-11-23"
+    },
+    "words": {
+      "value": "none",
+      "said": "Test shoe with no customer: the designer's choice. Reid, 2026-11-23: 'proceed with testing. Please run to completion and report.'",
+      "left_to_designer": true,
+      "added": "2026-11-23"
+    },
+    "logo": {
+      "value": "none",
+      "said": "Test shoe with no customer: the designer's choice. Reid, 2026-11-23: 'proceed with testing. Please run to completion and report.'",
+      "left_to_designer": true,
+      "added": "2026-11-23"
+    },
+    "risk": {
+      "value": "Wild",
+      "said": "Test shoe with no customer: the designer's choice. Reid, 2026-11-23: 'proceed with testing. Please run to completion and report.'",
+      "left_to_designer": true,
+      "added": "2026-11-23"
+    }
+  },
+  "pattern": {
+    "file": "designs/tile-slip-on-test/01-concept/pattern/tile-slip-on-test-inspiration-01-01.png",
+    "from": "designs/tile-slip-on-test/01-concept/inspiration/tile-slip-on-test_inspiration-01.png",
+    "pixels": [
+      2048,
+      2048
+    ],
+    "repeat_in": 2.55,
+    "said": "Test shoe with no customer: the designer's choice. Reid, 2026-11-23: 'proceed with testing. Please run to completion and report.'",
+    "added": "2026-11-23",
+    "edges": {
+      "left_right": 0.42,
+      "top_bottom": 0.67,
+      "inside": 2.1,
+      "repeats": true
+    },
+    "scale_in": 0.85,
+    "motifs_across": 3.0,
+    "motif": "flower"
+  }
+}

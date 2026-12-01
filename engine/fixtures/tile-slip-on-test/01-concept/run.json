@@ -1,0 +1,49 @@
+{
+  "started": "2026-11-23 07:20:31",
+  "name": "Tile Slip-on (test)",
+  "sole": "White",
+  "tongue_text": "",
+  "subject": "",
+  "mirror": "no",
+  "log": [
+    {
+      "step": "start",
+      "seconds": 6.9,
+      "note": "",
+      "at": "2026-11-23 07:20:31"
+    },
+    {
+      "step": "palette",
+      "seconds": 0.2,
+      "note": "sampled from the pictures",
+      "at": "2026-11-23 07:21:23"
+    },
+    {
+      "step": "build",
+      "seconds": 9.4,
+      "note": "it002; measured failures: none",
+      "at": "2026-11-23 07:21:33"
+    },
+    {
+      "step": "photos",
+      "seconds": 57.9,
+      "note": "sheet.jpg",
+      "at": "2026-11-23 07:22:47"
+    },
+    {
+      "step": "build",
+      "seconds": 6.6,
+      "note": "it001; measured failures: none",
+      "at": "2026-12-01 12:41:27"
+    },
+    {
+      "step": "build",
+      "seconds": 6.7,
+      "note": "it001; measured failures: none",
+      "at": "2026-12-01 12:42:33"
+    }
+  ],
+  "built": "it001",
+  "build_sheet": "designs/tile-slip-on-test/03-iterations/it001/sheet-build.jpg",
+  "build_warnings": []
+}

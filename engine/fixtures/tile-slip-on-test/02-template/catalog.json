@@ -1,0 +1,54 @@
+{
+  "product_id": 574,
+  "style": "slip-on",
+  "cut": "mens",
+  "variant_id": 20896,
+  "variant_size": "9",
+  "variant_name": "Men's Slip On Canvas Shoes (Black / 9)",
+  "placements": {
+    "left_quarter": {
+      "api_placement": "shoe_left",
+      "title": "Left shoe",
+      "technique": "sublimation",
+      "width_px": 2325,
+      "height_px": 2325,
+      "dpi": 150,
+      "fill_mode": "cover",
+      "width_in": 15.5,
+      "height_in": 15.5,
+      "print_area_type": "simple"
+    },
+    "right_quarter": {
+      "api_placement": "shoe_right",
+      "title": "Right shoe",
+      "technique": "sublimation",
+      "width_px": 2325,
+      "height_px": 2325,
+      "dpi": 150,
+      "fill_mode": "cover",
+      "width_in": 15.5,
+      "height_in": 15.5,
+      "print_area_type": "simple"
+    },
+    "branding": {
+      "api_placement": "label_inside",
+      "title": "Branding",
+      "technique": "sublimation",
+      "width_px": 1050,
+      "height_px": 600,
+      "dpi": 150,
+      "fill_mode": "fit",
+      "width_in": 7.0,
+      "height_in": 4.0,
+      "print_area_type": "simple"
+    }
+  },
+  "mockup_style_ids": [
+    14211
+  ],
+  "roles_present": [
+    "branding",
+    "left_quarter",
+    "right_quarter"
+  ]
+}
