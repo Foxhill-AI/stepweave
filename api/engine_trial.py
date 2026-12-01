@@ -41,15 +41,21 @@ def run_trial() -> dict:
 
     # The engine finds its repository from its own place (four folders up from scripts/) and writes under designs/.
     # The deployment is read-only, so the engine and the shoe go to /tmp, laid out as the repository is.
-    root = Path(tempfile.gettempdir()) / f"stepweave-{int(started * 1000)}"
+    # One root per instance: Python keeps the engine's modules loaded between calls on a warm instance, and they
+    # remember where they were loaded from. The shoe's folder is laid fresh on every call.
+    root = Path(tempfile.gettempdir()) / "stepweave-root"
     skill = root / ".cursor" / "skills" / "shoe-designer"
-    shutil.copytree(ENGINE, skill)
+    report["warm"] = skill.is_dir()
+    if not report["warm"]:
+        shutil.copytree(ENGINE, skill)
+    shutil.rmtree(root / "designs" / SLUG, ignore_errors=True)
     shutil.copytree(FIXTURE, root / "designs" / SLUG)
     report["copy_s"] = round(time.time() - started, 2)
     report["engine_mb"] = round(_size(skill) / 1e6, 1)
 
     t = time.time()
-    sys.path.insert(0, str(skill / "scripts"))
+    if str(skill / "scripts") not in sys.path:
+        sys.path.insert(0, str(skill / "scripts"))
     import numpy  # noqa: F401  (measured as part of the import time)
     import PIL
     import run_design
@@ -101,7 +107,7 @@ def run_trial() -> dict:
     except ImportError:
         report["peak_memory_mb"] = None
     report["total_s"] = round(time.time() - started, 2)
-    shutil.rmtree(root, ignore_errors=True)
+    shutil.rmtree(root / "designs" / SLUG, ignore_errors=True)
     return report
 
 
